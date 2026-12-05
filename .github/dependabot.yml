@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # npm devDependencies (package-lock.json): the build and test tooling.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # Keeps the SHA-pinned actions in .github/workflows/ current.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
