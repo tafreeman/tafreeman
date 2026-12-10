@@ -23,16 +23,18 @@ and alignment with real business needs.
 | **Financial Scenario Engine** | A local what-if simulator for project budgets: an AI reads your question, and tested code does all the math. | [Live site](https://tafreeman.github.io/financial-scenario-engine/overview/) · [Repository](https://github.com/tafreeman/financial-scenario-engine) |
 | **GroundKit** | A citation-verified retrieval engine for your own documents — every answer points at an exact passage, and the citation can be re-checked byte-for-byte against the source. | [Documentation](https://tafreeman.github.io/groundkit/) · [Repository](https://github.com/tafreeman/groundkit) |
 
+Also: [One Token Explainers](https://tafreeman.github.io/one-token-explainers/) follows a token from training and inference to the streamed reply, with a synchronized 3D diagram and interactive component labs. [Source](https://github.com/tafreeman/one-token-explainers).
+
 ## How I approach AI systems
 
-- Performance metrics and costs should be clear to operators.
-- Core behavior should be repeatable.
-- AI output should be assessed.
-- Changes to prompt, system, model can cause changed performance, develop and run evals before making any changes
-- Use deterministic tooling when possible and ai where it works.
-- AI models and services will evolve, so the surrounding software should remain maintainable.
+- Operators should be able to see what a system costs and how well it performs.
+- Core behavior should be repeatable: the same input should give the same result.
+- AI output should be checked, not trusted by default.
+- A change to a prompt, the system, or the model can change results. Build and run evaluations (repeatable tests of AI output) before making the change.
+- Use deterministic code (code that always gives the same answer) where it can do the job, and AI where it works better.
+- AI models and services keep changing, so the software around them should stay easy to maintain.
 
-The [portfolio site](https://tafreeman.github.io/tafreeman/) visualizes these projects; each links to source, docs, or a live app.
+The [portfolio site](https://tafreeman.github.io/tafreeman/) shows these projects visually, with a link to each one's source, docs, or live app. This repository also holds the site's source; [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) explains how it is built.
 
 ---
 
