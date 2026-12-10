@@ -39,8 +39,13 @@ jobs:
         run: npm run verify:build
       - name: Validate JSX/JS syntax
         run: npm run validate:jsx
+      # Authenticated so the per-repo api.github.com checks share the job
+      # token's rate limit instead of the runner IP's anonymous 60/hour,
+      # which shared runners exhaust and turn into HTTP 403 failures.
       - name: Validate portfolio repo metadata
         run: npm run validate:repos
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Validate HTML
         run: npm run validate:html
       - name: Install Playwright browsers
