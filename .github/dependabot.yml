@@ -19,6 +19,16 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # React is pinned at 18.3.1 and served from the committed vendor/
+      # copy, which verify:build compares against its sources. A major
+      # must move react, react-dom and vendor/ together, and Dependabot
+      # opens react and react-dom as separate PRs that cannot install
+      # alone (ERESOLVE). Upgrade deliberately, by hand.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
 
   # Keeps the SHA-pinned actions in .github/workflows/ current, as one PR.
   - package-ecosystem: "github-actions"
