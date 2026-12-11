@@ -36,7 +36,7 @@ function HeroBanner({ mode = "vector", art }) {
           <p className="hb-handle"><span className="at">$</span> whoami → @tafreeman</p>
           <p className="hb-tagline">Reliable software that uses AI for real workflows, with clear controls and practical testing.</p>
           <div className="hb-chips">
-            <span className="hb-chip"><span className="cdot" />4 public projects</span>
+            <span className="hb-chip"><span className="cdot" />5 public projects</span>
             <span className="hb-chip"><span className="cdot" style={{ background: "#3776ab" }} />Python</span>
             <span className="hb-chip"><span className="cdot" style={{ background: "#3178c6" }} />TypeScript</span>
           </div>
@@ -62,7 +62,7 @@ function HeroBanner({ mode = "vector", art }) {
           <p className="hb-handle"><span className="at">$</span> whoami → @tafreeman · he/him</p>
           <p className="hb-tagline">Reliable software that uses AI for real workflows, with clear controls and practical testing.</p>
           <div className="hb-chips">
-            <span className="hb-chip"><span className="cdot" />4 public projects</span>
+            <span className="hb-chip"><span className="cdot" />5 public projects</span>
             <span className="hb-chip"><span className="cdot" style={{ background: "#3776ab" }} />Python</span>
             <span className="hb-chip"><span className="cdot" style={{ background: "#3178c6" }} />TypeScript</span>
           </div>

@@ -40,23 +40,23 @@ const TIER_TAG_COLOR = { l1: 'gray', l2: 'teal', l3: 'green' };
 const SYSTEM_META = {
   'agentic-evalkit': {
     eyebrow: 'FEATURED · EVALUATION', order: 0,
-    arch: 'Measures agent behavior, compares results, and records evidence of whether a change improved the system.',
+    arch: 'Runs your agent against a fixed dataset, grades objective checks before any AI judge, and lets a judge block a result only after calibration shows it agrees with human labels. Each run report records the dataset version, code and settings behind every score, so someone else can check it.',
   },
   'agentic-runtime-platform': {
     tier: 'l2', eyebrow: 'PLATFORM', order: 1,
-    arch: 'Coordinates AI agents while keeping human approvals, safety checks, service choices, and issues visible to operators.',
+    arch: 'Runs multi-step workflows from YAML in dependency order, refuses risky tool calls when no approver is set up, and picks a model by tier with a circuit breaker that pauses calls to a failing provider. A web dashboard shows each run as it happens, and a separate evaluation package scores the outputs.',
   },
   'executionkit': {
     tier: 'l1', eyebrow: 'PYTHON LIBRARY', order: 2,
-    arch: 'Offers reusable Python building blocks for comparing responses, improving drafts, using tools, returning structured data, and managing cost.',
+    arch: 'Wraps LLM calls in six ready-made patterns, such as asking several times and taking the most common answer, revising a draft until it scores well enough, or letting the model call your tools in a loop. Each pattern takes hard limits on calls, tokens and loop rounds, and returns the answer with what it cost.',
   },
   'financial-scenario-engine': {
     tier: 'l3', eyebrow: 'APPLIED AI', order: 3,
-    arch: 'Keeps financial calculations in tested application code while AI interprets requests and explains results.',
+    arch: 'The model turns your question into a structured request, which is checked against a schema before deterministic TypeScript runs every calculation, and it can also write a summary of the result.',
   },
   'groundkit': {
     eyebrow: 'RETRIEVAL', order: 4,
-    arch: 'Splits and indexes your documents, then checks every citation it returns against the source file before handing it back.',
+    arch: 'Indexes your files on your own machine and returns the source file and exact character range with every result. You can re-read the source later to check that the cited text has not changed, and an eval harness compares each search mode against a BM25 baseline.',
   },
 };
 
@@ -74,26 +74,27 @@ const CASE_STUDIES = {
     // decimal points, so ProofPoint never derives its headline from `result`
     // by splitting on ".").
     headline: '2.25x throughput at 3 replicas · 200/200 exact under concurrent writes',
-    problem: 'Running many LLM agents reliably takes more than a working demo — it needs visible provider failover, and proof that safety-critical shared state holds up under real concurrent load, not just in one process.',
-    contribution: "Built the SmartModelRouter's three-state circuit breakers, the Redis compare-and-swap store that keeps breaker counts exact across replicas, and the local k6 + Docker Compose load harness that proves it.",
-    tradeoff: 'A CAS write costs an extra round trip under contention versus a plain in-memory counter — the payoff is a shared circuit-breaker count that is provably exact instead of merely likely-correct.',
-    result: 'At 3 replicas vs 1: throughput scaled 2.25x (250.74 → 565.37 req/s), p95 latency fell 120.53ms → 95.55ms. A separate 4-worker concurrent test recorded exactly 200/200 expected failures, 0 lost or double-counted. Proves horizontal scale-out and shared circuit-breaker consistency are real on the production save path. Does not prove an end-to-end path: the captured API load run did not itself reach the model client, so the CAS proof exercises the same production code directly rather than through the HTTP accept path — the report says so.',
+    problem: 'Running several LLM agents is only dependable if a failing provider is skipped where you can see it, and if the shared state behind that decision stays correct when several server replicas write to it at once.',
+    contribution: "I built the SmartModelRouter's three-state circuit breakers, the Redis compare-and-swap (CAS) store that keeps breaker counts consistent across replicas, and the local k6 and Docker Compose harness that load-tests both.",
+    tradeoff: 'A CAS write costs an extra round trip under contention compared with an in-memory counter. In return, every replica adds its own failures to one shared count, so no update is lost or counted twice.',
+    result: 'Going from 1 replica to 3 raised throughput 2.25x (250.74 to 565.37 req/s) and cut p95 latency from 120.53 ms to 95.55 ms. In a separate test, 4 concurrent workers each recorded 50 failures and Redis held exactly 200, with none lost or double-counted. The load run did not reach the model client, so the CAS test calls the same production save code directly instead of going through the HTTP path, and the report says so.',
     link: { href: 'https://tafreeman.github.io/agentic-runtime-platform/load-report/', label: 'ARP load report (live docs)' },
   },
   'agentic-evalkit': {
-    headline: '48/48 cases graded end-to-end · noise floor stated, not hidden',
-    problem: "LLM-as-judge grading is easy to overclaim: uncalibrated judges, runs compared without checking they're even comparable, and operational failures quietly counted as task failures.",
-    contribution: 'Built the calibration-gated judge (TNR/TPR floors, Wilson lower bound), provenance-gated run comparison, and the typed harness-unavailable boundary that refuses to fake a benchmark verdict it cannot back.',
-    tradeoff: 'Gating on calibration evidence means an uncalibrated judge can score a run but can never hard-gate a release — stricter validity in exchange for weaker default coverage until real human labels exist.',
-    result: "A real 48-case eval of ARP's own reviewer agent: 48/48 executed, mean weighted score 0.9575 (95% CI 0.9431–0.9719). Six repeated runs of the identical suite ranged 0.9575–0.9709 — the published run had zero timeouts yet the lowest mean of the six, which the report itself flags as judge noise, not a quality change. Proves the pipeline runs end-to-end against a real target and reports its own noise floor; it does not prove the judge's absolute correctness — the report calls its scores 'indicative, not authoritative.'",
+    headline: '48/48 cases graded · run-to-run noise reported with the score',
+    problem: "LLM-as-judge grading is easy to overstate. Judges go uncalibrated, runs get compared without checking that they used the same data and settings, and a harness that could not run gets counted as a failed task.",
+    contribution: 'I built the calibration gate for the judge (true negative and true positive rate floors checked on a Wilson lower bound), the provenance record that decides whether two runs can be compared, and the UNAVAILABLE result a harness returns when it cannot run, instead of a made-up verdict.',
+    tradeoff: 'An uncalibrated judge can still score a run, but it cannot block a release until human labels exist to calibrate it, so default coverage is weaker in exchange for results you can defend.',
+    result: "I ran a 48-case eval against ARP's own reviewer agent. All 48 cases ran, with a mean weighted score of 0.9575 (95% CI 0.9431 to 0.9719). Six runs of the same suite ranged from 0.9575 to 0.9709, and the published run had no timeouts but the lowest mean, which the report treats as judge noise rather than a change in the agent. The run shows the pipeline working against a real target, not that the judge is correct, and the report calls its scores indicative, not authoritative.",
     link: { href: 'https://github.com/tafreeman/agentic-evalkit/blob/main/scripts/reports/2026-07-26-agent-workflow-eval/README.md', label: 'Full eval report (GitHub)' },
   },
   'financial-scenario-engine': {
-    problem: 'Handing financial math to an LLM risks silent arithmetic errors and prompt injection that steers its output — a wrong number in a budget scenario is worse than a wrong sentence.',
-    contribution: 'Split the system so the LLM only extracts structured intent (a Zod-validated schema) and every dollar calculation runs in deterministic TypeScript; built the intent-eval harness and its adversarial corpus to test injection resistance specifically.',
-    tradeoff: 'The parser fails safe to a no-op read on any ambiguous or adversarial input rather than guessing — correct for safety, but it costs real accuracy on genuinely ambiguous, non-adversarial asks.',
-    result: 'A committed 48-case corpus (18 adversarial/prompt-injection, 30 core) gates CI at ≥85% action accuracy. The scheduled run of 2026-09-06 (Actions run 34016868828) against nvidia/nemotron-3-ultra scored 44/48 = 91.7% overall and 29/30 = 96.7% excluding the adversarial subset. Proves the deterministic-math/LLM-intent split holds, and that the gate is real: the next day the identical commit scored 40/48 = 83.3% and failed the build, because four provider calls timed out and a timeout is deliberately counted as a miss. It does not prove a stable accuracy figure — CI enforces only the 85% floor, and the number moves with the model, the provider and the day.',
-    link: { href: 'https://github.com/tafreeman/financial-scenario-engine/blob/main/server/evals/eval-config.ts', label: 'Eval config + accuracy floor (GitHub)' },
+    headline: '48-case intent eval · gated nightly at an 85% accuracy floor',
+    problem: 'An LLM that does financial math can make arithmetic errors nobody notices, and a prompt injection can steer its output. In a budget scenario a wrong number does more harm than a wrong sentence.',
+    contribution: 'I split the system so the LLM only extracts a structured request, which a Zod schema checks, and every dollar calculation runs in deterministic TypeScript. I also built the intent eval and its adversarial corpus to test resistance to prompt injection.',
+    tradeoff: 'The prompt tells the model to fall back to a read-only burn-rate check when a question does not map clearly to an operation. That keeps adversarial input from changing anything, but it also turns some honest, ambiguous questions into a read-only answer.',
+    result: 'A committed 48-case corpus (18 adversarial or prompt-injection cases, 30 core cases) fails the nightly build below 85% action accuracy, and a provider timeout counts as a miss. On NVIDIA NIM, the Nemotron model failed that gate on 13 of 15 nightlies (66.7% to 85.4%), so scheduled runs moved to Ollama Cloud, where the beam:cloud model scored 91.7% on a manual run. CI enforces only the 85% floor, so this is not a stable accuracy figure, and the score moves with the model, the provider and the day.',
+    link: { href: 'https://github.com/tafreeman/financial-scenario-engine/blob/main/.github/workflows/real-model-eval.yml', label: 'Nightly eval workflow and model history (GitHub)' },
   },
 };
 
@@ -176,8 +177,8 @@ function Hero({ onNav }) {
           Building reliable<br />AI systems.
         </h1>
         <p style={{ fontSize: '1rem', lineHeight: 1.5, fontFamily: 'var(--font-display)', color: 'var(--fg-2)', maxWidth: 560, margin: 'var(--sp-md) 0 var(--sp-lg)' }}>
-          I build software that uses AI with clear controls, practical testing,
-          and alignment with real business needs.
+          I build software where AI models do bounded jobs, plain code
+          does the rest, and tests and evaluations show whether it works.
         </p>
         <div style={{ display: 'flex', gap: 'var(--sp-sm)' }}>
           <Button icon={<img src={`${IC}/arrow--right.svg`} alt="" />} onClick={() => onNav('detail', SYSTEMS[0].id)}>
@@ -240,8 +241,9 @@ function SystemsIndex({ onOpen }) {
         <span style={{ font: 'var(--fw-regular) 0.875rem/1.42857 var(--font-mono)', color: 'var(--fg-2)' }}>{SYSTEMS.length} public projects</span>
       </div>
       <p style={{ margin: '0 0 var(--sp-lg)', color: 'var(--fg-2)', maxWidth: '68ch' }}>
-        Evaluation, agent coordination, reusable Python tools, citation-verified retrieval, and an
-        applied financial product. Each project links to source code and docs where available.
+        An evaluation library, a multi-agent workflow runtime, a Python library of model-call
+        patterns, a document search tool with checkable citations, and a budget what-if app.
+        Each one links to its source and, where it has one, its docs site.
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 'var(--sp-sm)' }}>
@@ -279,7 +281,7 @@ function ReadingPaths({ onOpen }) {
       <div>
         <div style={labelStyle}>REVIEWING FOR A ROLE</div>
         <p style={{ margin: '0 0 8px', color: 'var(--fg-2)', fontSize: 13 }}>
-          Read in this order — architecture, then evaluation judgment, then an applied outcome:
+          Read these three in order to see the architecture, then the evaluation work, then an applied result.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           {REVIEWER_PATH.map((s, i) => (
@@ -290,8 +292,8 @@ function ReadingPaths({ onOpen }) {
           ))}
         </div>
         <p style={{ margin: '8px 0 0', color: 'var(--fg-2)', fontSize: 12 }}>
-          GroundKit and ExecutionKit add focused implementation depth; Architecture Deck System
-          (outside this hub) supports communication and frontend roles.
+          GroundKit and ExecutionKit are smaller projects with more focused code. Architecture Deck
+          System, which is not listed here, covers presentation and frontend work.
         </p>
       </div>
       <div>
@@ -321,7 +323,7 @@ function Stance() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-md)' }}>
         {[['Useful', 'Start with a real workflow, decision, or user need.'],
           ['Controlled', 'Make approvals, limits, costs, and failures visible.'],
-          ['Tested', 'Keep core behavior repeatable and assess AI output using evidence.']].map(([t, d]) => (
+          ['Tested', 'Keep the core logic deterministic and tested, and score AI output against evidence.']].map(([t, d]) => (
           <div className="profile-approach-item" key={t} style={{ display: 'flex', gap: 'var(--sp-sm)', borderTop: '1px solid var(--border-soft)', paddingTop: 'var(--sp-md)' }}>
             <span className="profile-approach-label" style={{ font: 'var(--fw-regular) 0.875rem/1.42857 var(--font-mono)', color: 'var(--warning)', width: 140, flex: 'none' }}>{t}</span>
             <span style={{ color: 'var(--fg-2)' }}>{d}</span>
@@ -456,25 +458,25 @@ function EvidenceLinks() {
       id: 'agentic-runtime-platform',
       href: CASE_STUDIES['agentic-runtime-platform'].link.href,
       label: CASE_STUDIES['agentic-runtime-platform'].headline,
-      sub: 'ARP load report — generated from committed k6 JSON, reproducible via load/run_load.sh',
+      sub: 'ARP load report, built from committed k6 JSON. Rerun it with load/run_load.sh',
     },
     {
       id: 'agentic-evalkit',
       href: CASE_STUDIES['agentic-evalkit'].link.href,
       label: CASE_STUDIES['agentic-evalkit'].headline,
-      sub: "EvalKit's real agent-workflow eval report, reproducible against ARP's reviewer agent",
+      sub: "EvalKit's agent-workflow eval report, run against ARP's reviewer agent",
     },
     {
       id: 'financial-scenario-engine',
       href: CASE_STUDIES['financial-scenario-engine'].link.href,
       label: CASE_STUDIES['financial-scenario-engine'].headline,
-      sub: 'FSE intent-parsing eval — gated nightly in CI, reproducible via npm run eval:intent',
+      sub: 'FSE intent-parsing eval, gated nightly in CI. Run it with npm run eval:intent',
     },
     {
       id: 'groundkit',
-      href: 'https://github.com/tafreeman/groundkit#which-retrieval-mode-should-i-use',
-      label: 'Hybrid retrieval beats a BM25 baseline on every metric — no number is hardcoded here by policy',
-      sub: 'GroundKit eval harness — reproduce with uv run grk eval --dense',
+      href: 'https://github.com/tafreeman/groundkit#choosing-a-search-mode',
+      label: 'Hybrid search scored above the BM25 baseline on the test set. Scores are not copied here, so they cannot go stale',
+      sub: 'GroundKit eval harness. Run it with uv run grk eval --dense',
     },
   ];
   return (
