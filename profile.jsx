@@ -292,8 +292,7 @@ function ReadingPaths({ onOpen }) {
           ))}
         </div>
         <p style={{ margin: '8px 0 0', color: 'var(--fg-2)', fontSize: 12 }}>
-          GroundKit and ExecutionKit are smaller projects with more focused code. Architecture Deck
-          System, which is not listed here, covers presentation and frontend work.
+          GroundKit and ExecutionKit are smaller projects with more focused code.
         </p>
       </div>
       <div>
