@@ -15,8 +15,8 @@ const REPOS = [
     glyph: "flask",
     lang: "Python", langColor: "#3776ab",
     // Kept in lockstep with repo-data.jsx (validator asserts card.status ===
-    // repo.status); agentic-evalkit's latest GitHub release is v0.4.1.
-    status: "v0.4.1", statusClass: "",
+    // repo.status); agentic-evalkit's latest GitHub release is v0.5.0.
+    status: "v0.5.0", statusClass: "",
   },
   {
     id: "agentic-runtime-platform",
@@ -37,8 +37,8 @@ const REPOS = [
     glyph: "cube",
     lang: "Python", langColor: "#3776ab",
     // Kept in lockstep with repo-data.jsx (validator asserts card.status ===
-    // repo.status); executionkit's latest GitHub release is v0.4.0.
-    status: "v0.4.0", statusClass: "",
+    // repo.status); executionkit's latest GitHub release is v0.5.0.
+    status: "v0.5.0", statusClass: "",
   },
   {
     id: "financial-scenario-engine",
