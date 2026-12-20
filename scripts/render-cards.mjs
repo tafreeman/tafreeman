@@ -22,7 +22,7 @@
 //      the raw screenshot is kept and is still format-correct.
 //
 // REQUIREMENTS: Python 3 on PATH (static server). Pillow optional (optimize +
-// pixel self-check). Playwright chromium (already a devDependency).
+// a check that the card shows the cyan accent). Playwright chromium (already a devDependency).
 
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
@@ -41,9 +41,8 @@ const OUT_DIR = path.join(REPO_ROOT, "social-previews");
 const PORT = Number(process.env.CARDS_PORT || 8137);
 const FONT_URL =
   "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap";
-// Console horizon-cyan (present) vs retired ember-clay (must be gone).
+// Console horizon cyan (#33b1ff). A card with none of it rendered blank or unstyled.
 const CYAN = [51, 177, 255];
-const CLAY = [217, 119, 87];
 
 const requestedIds = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 
@@ -87,19 +86,19 @@ async function waitForServer(url, timeoutMs = 15000) {
 }
 
 // Pillow helper: flatten raw -> optimized RGB PNG at OUT, then report size and
-// accent-pixel counts as JSON. Written to a temp file so we avoid python -c
+// the count of pixels near the accent colour given as R G B, as JSON. Written to a temp file so we avoid python -c
 // quoting pitfalls across shells.
 const PY_HELPER = `
 import sys, json
 from PIL import Image
 raw, out = sys.argv[1], sys.argv[2]
+accent = tuple(int(v) for v in sys.argv[3:6])
 im = Image.open(raw).convert("RGB")
 im.save(out, format="PNG", optimize=True)
 px = list(im.getdata())[::37]
 def near(t, tol=45):
     return sum(1 for p in px if abs(p[0]-t[0])<tol and abs(p[1]-t[1])<tol and abs(p[2]-t[2])<tol)
-print(json.dumps({"w": im.size[0], "h": im.size[1],
-                  "cyan": near((51,177,255)), "clay": near((217,119,87))}))
+print(json.dumps({"w": im.size[0], "h": im.size[1], "cyan": near(accent)}))
 `;
 
 async function main() {
@@ -161,13 +160,11 @@ async function main() {
 
       const out = path.join(OUT_DIR, `${id}.png`);
       let cyan = null;
-      let clay = null;
-      const pil = await run("python", [pyHelper, raw, out]);
+      const pil = await run("python", [pyHelper, raw, out, ...CYAN.map(String)]);
       if (pil.code === 0 && pil.stdout.trim()) {
         try {
           const m = JSON.parse(pil.stdout.trim());
           cyan = m.cyan;
-          clay = m.clay;
         } catch { /* fall through to header-only verify */ }
       } else {
         if (!pillowMissingWarned) {
@@ -181,13 +178,12 @@ async function main() {
       const bytes = (await stat(out)).size;
       const okDims = hdr && hdr.width === 1280 && hdr.height === 640 && hdr.colorType === 2;
       const okCyan = cyan === null ? null : cyan > 0;
-      const okClay = clay === null ? null : clay < cyan; // accent should now be cyan, not clay
-      results.push({ id, hdr, bytes, cyan, clay, okDims, okCyan, okClay });
+      results.push({ id, hdr, bytes, cyan, okDims, okCyan });
       const badge = okDims && okCyan !== false ? "OK " : "FAIL";
       console.log(
         `  ${badge} ${id.padEnd(28)} ${hdr ? hdr.width + "x" + hdr.height : "??"} ` +
           `ctype=${hdr?.colorType} ${String(bytes).padStart(7)}B ` +
-          (cyan === null ? "(no pixel check — Pillow absent)" : `cyan=${cyan} clay=${clay}`),
+          (cyan === null ? "(no pixel check — Pillow absent)" : `cyan=${cyan}`),
       );
     }
 
@@ -201,7 +197,7 @@ async function main() {
   const failed = results.filter((r) => !r.okDims || r.okCyan === false);
   console.log(`\nRendered ${results.length} card(s); ${failed.length} failed.`);
   if (failed.length) {
-    for (const f of failed) console.error(`  FAILED: ${f.id} (${JSON.stringify({ okDims: f.okDims, cyan: f.cyan, clay: f.clay })})`);
+    for (const f of failed) console.error(`  FAILED: ${f.id} (${JSON.stringify({ okDims: f.okDims, cyan: f.cyan })})`);
     process.exit(1);
   }
 }
