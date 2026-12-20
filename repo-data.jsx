@@ -45,10 +45,10 @@ window.PORTFOLIO = {
       title: "agentic-evalkit",
       desc: "Grades AI agent output against checks you define, and writes up the evidence behind each score.",
       lang: "Python", langClass: "lang-py",
-      // v0.4.1 is the latest GitHub release (live-verified 2026-09-23); the
+      // v0.5.0 is the latest GitHub release (live-verified 2026-12-20); the
       // validator checks this literal against the release tag, so bump both
       // together.
-      status: "v0.4.1", statusClass: "",
+      status: "v0.5.0", statusClass: "",
       url: GH + "/agentic-evalkit",
       repo: GH + "/agentic-evalkit",
       img: "social-previews/agentic-evalkit.png",
@@ -72,10 +72,10 @@ window.PORTFOLIO = {
       title: "ExecutionKit",
       desc: "A Python library of LLM calling patterns — voting, retry-and-refine, tool loops, structured output — with no dependencies outside the standard library.",
       lang: "Python", langClass: "lang-py",
-      // v0.4.0 is the latest GitHub release (live-verified 2026-09-23); the
+      // v0.5.0 is the latest GitHub release (live-verified 2026-12-20); the
       // validator checks this literal against the release tag, so bump both
       // together.
-      status: "v0.4.0", statusClass: "",
+      status: "v0.5.0", statusClass: "",
       url: "https://tafreeman.github.io/executionkit/",
       repo: GH + "/executionkit",
       img: "social-previews/executionkit.png",
