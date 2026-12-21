@@ -1,0 +1,5 @@
+# Third-party and generated files, which are not ours to fix.
+paths-ignore:
+  - vendor
+  - dist
+  - console-ds/_ds_bundle.js
