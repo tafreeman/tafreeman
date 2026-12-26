@@ -59,8 +59,8 @@ const REPOS = [
     glyph: "lens",
     lang: "Python", langColor: "#3776ab",
     // Kept in lockstep with repo-data.jsx (validator asserts card.status ===
-    // repo.status); groundkit's latest GitHub release is v0.2.1.
-    status: "v0.2.1", statusClass: "",
+    // repo.status); groundkit's latest GitHub release is v0.2.2.
+    status: "v0.2.2", statusClass: "",
   },
   {
     id: "tafreeman",

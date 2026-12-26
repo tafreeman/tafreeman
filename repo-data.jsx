@@ -103,10 +103,10 @@ window.PORTFOLIO = {
       title: "GroundKit",
       desc: "A citation-verified retrieval engine for your own documents — every answer points at an exact passage, and the citation can be re-checked byte-for-byte against the source.",
       lang: "Python", langClass: "lang-py",
-      // v0.2.1 is the latest GitHub release (live-verified 2026-09-23); the
+      // v0.2.2 is the latest GitHub release (live-verified 2026-12-26); the
       // validator checks this literal against the release tag, so bump both
       // together.
-      status: "v0.2.1", statusClass: "",
+      status: "v0.2.2", statusClass: "",
       url: "https://tafreeman.github.io/groundkit/",
       repo: GH + "/groundkit",
       img: "social-previews/groundkit.png",
