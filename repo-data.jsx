@@ -49,7 +49,7 @@ window.PORTFOLIO = {
       // validator checks this literal against the release tag, so bump both
       // together.
       status: "v0.5.0", statusClass: "",
-      url: GH + "/agentic-evalkit",
+      url: "https://tafreeman.github.io/agentic-evalkit/",
       repo: GH + "/agentic-evalkit",
       img: "social-previews/agentic-evalkit.png",
     },
@@ -101,7 +101,7 @@ window.PORTFOLIO = {
       name: "groundkit",
       eyebrow: "RETRIEVAL",
       title: "GroundKit",
-      desc: "A citation-verified retrieval engine for your own documents — every answer points at an exact passage, and the citation can be re-checked byte-for-byte against the source.",
+      desc: "Local search over your own documents: every result cites its source and exact character range, and you can re-check the cited text against the source.",
       lang: "Python", langClass: "lang-py",
       // v0.2.2 is the latest GitHub release (live-verified 2026-12-26); the
       // validator checks this literal against the release tag, so bump both

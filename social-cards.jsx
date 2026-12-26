@@ -54,7 +54,7 @@ const REPOS = [
     id: "groundkit",
     eyebrow: "RETRIEVAL",
     name: "groundkit",
-    tagline: "A citation-verified retrieval engine for your own documents — every answer points at an exact passage, and the citation can be re-checked byte-for-byte against the source.",
+    tagline: "Local search over your own documents: every result cites its source and exact character range, and you can re-check the cited text against the source.",
     cmd: "pip install groundkit",
     glyph: "lens",
     lang: "Python", langColor: "#3776ab",

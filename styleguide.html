@@ -108,7 +108,7 @@
       <div>
         <span class="eyebrow">// Design System</span>
         <h1>tafreeman</h1>
-        <p class="caption">One token source (tokens.css) · Console — a single fixed dark palette, one horizon-cyan accent, square corners</p>
+        <p class="caption">Tokens from tokens.css, the older names for the Console design system — a single fixed dark palette, one horizon-cyan accent, square corners</p>
       </div>
       <div class="sg-switch">
         <div class="grp">
@@ -131,7 +131,7 @@
       <div class="sg-h">
         <span class="eyebrow">// Tokens</span>
         <h2>Color</h2>
-        <p>Surfaces, borders and text shift with <code>data-mode</code>; the accent ramp shifts with <code>data-accent</code>. Nothing here is a literal hex — every chip reads a custom property.</p>
+        <p>One fixed dark palette. <code>data-mode</code> and <code>data-accent</code> are still set on the page, but changing them does not change any color. Every chip reads a custom property, not a literal hex.</p>
       </div>
 
       <h4 style="margin:0 0 12px">Surfaces &amp; borders</h4>
@@ -194,7 +194,7 @@
       <div class="sg-h">
         <span class="eyebrow">// Patterns</span>
         <h2>Components</h2>
-        <p>Representative patterns assembled purely from tokens — the same primitives the profile (index.html) is built on.</p>
+        <p>Representative patterns built from the same tokens the profile (index.html) uses. The profile's own components come from <code>console-ds/_ds_bundle.js</code>. The numbers and text in these samples are placeholders.</p>
       </div>
 
       <div class="grid cols-2">
@@ -219,20 +219,20 @@
         <div class="demo-card">
           <h4 style="margin:0 0 14px">Stat</h4>
           <div class="row" style="gap: var(--sp-xl)">
-            <div class="stat"><div class="v accent">6</div><div class="l">Production repos</div></div>
-            <div class="stat"><div class="v">1.4k</div><div class="l">Commits · 12mo</div></div>
+            <div class="stat"><div class="v accent">00</div><div class="l">Sample label</div></div>
+            <div class="stat"><div class="v">0.0k</div><div class="l">Second label</div></div>
           </div>
         </div>
 
         <div class="demo-card">
           <h4 style="margin:0 0 14px">Terminal line</h4>
-          <div class="term"><span class="prompt">~ $</span> <span class="cmd">npx create-agentic-runtime</span></div>
+          <div class="term"><span class="prompt">~ $</span> <span class="cmd">agentic list workflows</span></div>
         </div>
       </div>
     </section>
 
     <footer class="sg-foot">
-      <p class="caption">Source of truth: <a href="tokens.css">tokens.css</a> · Full reference: <a href="DESIGN-SYSTEM.md">DESIGN-SYSTEM.md</a> · Live profile: <a href="index.html">index.html</a></p>
+      <p class="caption">Tokens shown here: <a href="tokens.css">tokens.css</a> · Source of truth: console-ds/tokens/ · Full reference: <a href="DESIGN-SYSTEM.md">DESIGN-SYSTEM.md</a> · Live profile: <a href="index.html">index.html</a></p>
     </footer>
   </div>
 
