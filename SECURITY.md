@@ -3,14 +3,14 @@
 ## Supported code
 
 Security fixes go to the default branch (`main`), which GitHub Pages serves
-as-is. Older commits have no guaranteed support window.
+as-is, and older commits have no guaranteed support window.
 
 ## Scope
 
 This repository is a GitHub profile README plus a static Pages site. There is
-no backend, and the pages load no scripts from other hosts: React is vendored
-under `vendor/`. Fonts are the exception to self-hosting: their stylesheet and
-files come from Google Fonts when a page loads. The Node
+no backend, and the pages load no scripts from other hosts, because React is
+vendored under `vendor/`. Fonts are the exception to self-hosting, since their
+stylesheet and files come from Google Fonts when a page loads. The Node
 scripts under `scripts/` build the site and, in CI, validate its content
 against the GitHub API.
 

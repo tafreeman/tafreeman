@@ -126,7 +126,8 @@ surfaces that need them. Each component injects its own scoped CSS the first tim
 ## Change the site
 
 GitHub Pages serves this repository exactly as committed, so the compiled files must be
-committed too. You need Node.js (CI uses 24) and Python 3, which runs the test server.
+committed too. You need Node.js (CI uses 24) to build and check the site, and Python 3, which runs
+the test server.
 
 ```bash
 npm ci
@@ -136,8 +137,8 @@ npx playwright install chromium       # once
 npm test -- --grep-invert @network    # the required browser tests
 ```
 
-A project description lives in three places: `repo-data.jsx`, `social-cards.jsx` and the README
-table. Change all three together. `npm run validate` fails if the README text or a card's status
+A project description lives in three places, `repo-data.jsx`, `social-cards.jsx` and the README
+table, so change all three together. `npm run validate` fails if the README text or a card's status
 differs from `repo-data.jsx`, but it does not compare the card text.
 
 ---

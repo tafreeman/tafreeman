@@ -70,7 +70,7 @@ window.PORTFOLIO = {
       name: "executionkit",
       eyebrow: "LIBRARY",
       title: "ExecutionKit",
-      desc: "A Python library of LLM calling patterns — voting, retry-and-refine, tool loops, structured output — with no dependencies outside the standard library.",
+      desc: "A Python library of LLM calling patterns, including voting, retry-and-refine, tool loops, and structured output, with no dependencies outside the standard library.",
       lang: "Python", langClass: "lang-py",
       // v0.5.0 is the latest GitHub release (live-verified 2026-12-20); the
       // validator checks this literal against the release tag, so bump both
@@ -85,7 +85,7 @@ window.PORTFOLIO = {
       name: "financial-scenario-engine",
       eyebrow: "APPLIED AI",
       title: "Financial Scenario Engine",
-      desc: "A local what-if simulator for project budgets: an AI reads your question, and tested code does all the math.",
+      desc: "A local what-if simulator for project budgets, where an AI reads your question and tested code does all the math.",
       lang: "TypeScript", langClass: "lang-ts",
       status: "BETA", statusClass: "beta",
       // The Pages root serves the VitePress docs; the product overview site is
@@ -101,7 +101,7 @@ window.PORTFOLIO = {
       name: "groundkit",
       eyebrow: "RETRIEVAL",
       title: "GroundKit",
-      desc: "Local search over your own documents: every result cites its source and exact character range, and you can re-check the cited text against the source.",
+      desc: "Local search over your own documents, where every result cites its source and exact character range so you can re-check the cited text against the source.",
       lang: "Python", langClass: "lang-py",
       // v0.2.2 is the latest GitHub release (live-verified 2026-12-26); the
       // validator checks this literal against the release tag, so bump both
