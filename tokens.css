@@ -114,6 +114,14 @@
   --dur-slow: 400ms;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+
 /* ============ ACCENT — Console ships one interactive hue ============
    Console has no selectable accent ramps — horizon cyan is the only
    interactive color, permanently. The switcher below exists only so any

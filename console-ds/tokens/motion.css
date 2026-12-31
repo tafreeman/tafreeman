@@ -17,3 +17,14 @@
   --duration-slow-01: 400ms; /* @kind other */
   --duration-slow-02: 700ms; /* @kind other */
 }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast-01: 0ms;
+    --duration-fast-02: 0ms;
+    --duration-moderate-01: 0ms;
+    --duration-moderate-02: 0ms;
+    --duration-slow-01: 0ms;
+    --duration-slow-02: 0ms;
+  }
+}

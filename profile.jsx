@@ -536,7 +536,7 @@ function ProfilePage() {
     <div data-screen-label={view === 'detail' ? `Project detail — ${system && system.name}` : view === 'stance' ? 'Approach' : 'Home'}>
       <Header view={view} onNav={nav} />
       {view === 'detail' && system ? (
-        <SystemDetail system={system} onBack={() => setView('home')} onOpen={open} />
+        <SystemDetail system={system} onBack={() => { setView('home'); window.scrollTo(0, 0); }} onOpen={open} />
       ) : view === 'stance' ? (
         <React.Fragment><Stance /><HorizonRule /><SystemsIndex onOpen={open} /><ReadingPaths onOpen={open} /><EvidenceLinks /></React.Fragment>
       ) : (

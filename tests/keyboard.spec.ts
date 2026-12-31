@@ -181,3 +181,23 @@ for (const key of ['Enter', 'Space'] as const) {
     }
   });
 }
+
+// ---------------------------------------------------------------------------
+// Test 5 — leaving a project shows the hub from its top
+// ---------------------------------------------------------------------------
+test('"all projects" returns to the top of the hub', async ({ page }) => {
+  const [title] = await loadProjectTitles();
+  // A short window, so the project view has room to scroll with the button still in reach.
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await gotoHub(page);
+  await page.getByRole('button', { name: title, exact: true }).press('Enter');
+
+  const back = page.getByRole('button', { name: 'all projects' });
+  await back.focus();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByText('Selected public work', { exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
