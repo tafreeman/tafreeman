@@ -94,7 +94,106 @@ test('hub renders every selected public project', async ({ page }) => {
 });
 
 // ---------------------------------------------------------------------------
-// Test 3 — outbound link health checks (requires network access)
+// Test 3 — prefers-reduced-motion zeroes duration tokens & disables animations
+// ---------------------------------------------------------------------------
+test('respects prefers-reduced-motion on index and styleguide', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  const parseDurationsSec = (raw: string): number[] =>
+    raw
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => (part.endsWith('ms') ? parseFloat(part) / 1000 : parseFloat(part)));
+
+  // 1. index.html (loads console-ds/styles.css + tokens.css + _ds_bundle.js)
+  await page.goto('/');
+  await expect(page.locator('#root')).not.toBeEmpty({ timeout: 45_000 });
+
+  const indexMetrics = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const consoleTokens = [
+      '--duration-fast-01',
+      '--duration-fast-02',
+      '--duration-moderate-01',
+      '--duration-moderate-02',
+      '--duration-slow-01',
+      '--duration-slow-02',
+    ];
+    const legacyTokens = ['--dur-fast', '--dur-base', '--dur-slow'];
+
+    const tokens: Record<string, string> = {};
+    for (const name of [...consoleTokens, ...legacyTokens]) {
+      tokens[name] = rootStyle.getPropertyValue(name).trim();
+    }
+
+    const runningAnimations = document
+      .getAnimations()
+      .filter((anim) => anim.playState === 'running').length;
+
+    const interactiveDurations = Array.from(document.querySelectorAll('a, button')).map((el) => ({
+      tag: el.tagName.toLowerCase(),
+      transitionDuration: getComputedStyle(el).transitionDuration,
+    }));
+
+    return { tokens, runningAnimations, interactiveDurations };
+  });
+
+  for (const [token, value] of Object.entries(indexMetrics.tokens)) {
+    expect(value, `expected ${token} on index.html to resolve to 0ms`).toBe('0ms');
+  }
+  expect(indexMetrics.runningAnimations).toBe(0);
+  expect(indexMetrics.interactiveDurations.length).toBeGreaterThan(0);
+  for (const item of indexMetrics.interactiveDurations) {
+    for (const sec of parseDurationsSec(item.transitionDuration)) {
+      expect(
+        sec,
+        `expected ${item.tag} on index.html to have <= 0.01ms transition duration, got ${item.transitionDuration}`
+      ).toBeLessThanOrEqual(0.00001 + 1e-9);
+    }
+  }
+
+  // 2. styleguide.html (loads tokens.css)
+  await page.goto('/styleguide.html');
+  await expect(page.locator('h1').first()).toBeVisible({ timeout: 45_000 });
+
+  const styleguideMetrics = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const legacyTokens = ['--dur-fast', '--dur-base', '--dur-slow'];
+    const tokens: Record<string, string> = {};
+    for (const name of legacyTokens) {
+      tokens[name] = rootStyle.getPropertyValue(name).trim();
+    }
+
+    const runningAnimations = document
+      .getAnimations()
+      .filter((anim) => anim.playState === 'running').length;
+
+    const interactiveDurations = Array.from(document.querySelectorAll('a, button, .btn')).map((el) => ({
+      tag: el.tagName.toLowerCase(),
+      transitionDuration: getComputedStyle(el).transitionDuration,
+    }));
+
+    return { tokens, runningAnimations, interactiveDurations };
+  });
+
+  for (const [token, value] of Object.entries(styleguideMetrics.tokens)) {
+    expect(value, `expected ${token} on styleguide.html to resolve to 0ms`).toBe('0ms');
+  }
+  expect(styleguideMetrics.runningAnimations).toBe(0);
+  expect(styleguideMetrics.interactiveDurations.length).toBeGreaterThan(0);
+  for (const item of styleguideMetrics.interactiveDurations) {
+    for (const sec of parseDurationsSec(item.transitionDuration)) {
+      expect(
+        sec,
+        `expected ${item.tag} on styleguide.html to have 0s transition duration, got ${item.transitionDuration}`
+      ).toBe(0);
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Test 4 — outbound link health checks (requires network access)
 // ---------------------------------------------------------------------------
 test('outbound links respond', { tag: '@network' }, async () => {
   // Every public repo's primary URL, derived from repo-data.jsx rather than

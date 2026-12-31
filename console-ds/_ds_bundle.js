@@ -423,6 +423,9 @@ const css = `
 }
 .con-modal__overlay--inline { position: absolute; }
 @keyframes con-modal-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .con-modal__overlay { animation: none; }
+}
 .con-modal {
   background: var(--layer-01); border: 1px solid var(--border-subtle-00);
   box-shadow: var(--shadow-overlay); border-radius: var(--radius-0);
@@ -988,6 +991,10 @@ const eyebrow = {
   textTransform: 'uppercase',
   color: 'var(--text-helper)'
 };
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- data ---------- */
 const RUNS = [{
@@ -1454,6 +1461,7 @@ function DagNode({
   anim = true,
   speed = 1
 }) {
+  const reduced = prefersReducedMotion();
   const failed = n.status === 'red';
   const border = st === 'active' ? 'var(--horizon-40)' : st === 'pending' ? 'var(--border-subtle-01)' : failed ? 'var(--support-error)' : n.kind === 'llm' ? 'var(--horizon-40)' : 'var(--border-subtle-01)';
   return /*#__PURE__*/React.createElement("div", {
@@ -1463,8 +1471,8 @@ function DagNode({
       padding: '8px 10px',
       width: 150,
       opacity: st === 'pending' ? 0.45 : 1,
-      transition: 'opacity .3s',
-      animation: anim && st === 'active' ? `arp-node-pulse ${(1.2 / speed).toFixed(2)}s ease-in-out infinite` : 'none'
+      transition: reduced ? 'none' : 'opacity .3s',
+      animation: !reduced && anim && st === 'active' ? `arp-node-pulse ${(1.2 / speed).toFixed(2)}s ease-in-out infinite` : 'none'
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1536,7 +1544,7 @@ function DagStrip({
       flex: 'none',
       height: 2,
       background: i <= step ? 'var(--horizon-40)' : 'var(--border-subtle-01)',
-      transition: 'background .3s'
+      transition: prefersReducedMotion() ? 'none' : 'background .3s'
     }
   }) : null, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2288,7 +2296,7 @@ function LiveView({
         padding: '0 12px',
         background: 'var(--layer-01)',
         borderLeft: `3px solid ${st === 'done' ? 'var(--support-success)' : active ? 'var(--horizon-40)' : 'var(--border-subtle-01)'}`,
-        animation: anim && active ? `arp-node-pulse ${(1.2 / speed).toFixed(2)}s ease-in-out infinite` : 'none'
+        animation: !prefersReducedMotion() && anim && active ? `arp-node-pulse ${(1.2 / speed).toFixed(2)}s ease-in-out infinite` : 'none'
       }
     }, /*#__PURE__*/React.createElement("span", {
       style: {
@@ -2358,7 +2366,7 @@ function LiveView({
     style: {
       ...mono(1),
       color: 'var(--horizon-40)',
-      animation: anim ? 'arp-blink 1s step-end infinite' : 'none'
+      animation: !prefersReducedMotion() && anim ? 'arp-blink 1s step-end infinite' : 'none'
     }
   }, "\u258B") : null))));
 }
@@ -2977,6 +2985,9 @@ const __TWEAKS_STYLE = `
   .twk-chip>span>i:first-child{box-shadow:none}
   .twk-chip svg{position:absolute;top:6px;left:6px;width:13px;height:13px;
     filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+  @media (prefers-reduced-motion: reduce){
+    .twk-seg-thumb,.twk-toggle,.twk-toggle i,.twk-chip{transition:none}
+  }
 `;
 
 // ── useTweaks ───────────────────────────────────────────────────────────────
