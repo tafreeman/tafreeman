@@ -13,14 +13,6 @@
 const { Button, IconButton, Tile, Tag, Tabs, Tooltip } = window.ConsoleDesignSystem_e08854;
 const { REPOS } = window.PORTFOLIO;
 const PROFILE_GH = window.PORTFOLIO.GH;
-const SHOW_TWEAKS = (() => {
-  try {
-    if (new URLSearchParams(location.search).has("tweaks")) return true;
-    return /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname);
-  } catch (e) {
-    return false;
-  }
-})();
 const IC = "console-ds/assets/icons";
 const inv = { filter: "invert(96%)" };
 const TIER_TAG_COLOR = { l1: "gray", l2: "teal", l3: "green" };
@@ -285,8 +277,6 @@ function Footer() {
   return /* @__PURE__ */ React.createElement("footer", { className: "profile-footer", style: { background: "var(--bg-deep)", borderTop: "1px solid var(--border-soft)", padding: "var(--sp-md) var(--sp-xl)", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement(Wordmark, null), /* @__PURE__ */ React.createElement("span", { style: { font: "var(--fw-regular) 0.75rem/1.33333 var(--font-mono)", color: "var(--fg-2)" } }, "\xA9 ", (/* @__PURE__ */ new Date()).getFullYear(), " Andy Freeman \xB7 public AI engineering portfolio"));
 }
 function ProfilePage() {
-  const [tweaks, setTweak] = window.useTweaks ? window.useTweaks(window.TWEAK_DEFAULTS) : [window.TWEAK_DEFAULTS, () => {
-  }];
   const [view, setView] = React.useState("home");
   const [systemId, setSystemId] = React.useState(null);
   const open = (id) => {
@@ -305,7 +295,7 @@ function ProfilePage() {
     root.setAttribute("data-mode", "dark");
     root.setAttribute("data-accent", "console");
   }, []);
-  return /* @__PURE__ */ React.createElement("div", { "data-screen-label": view === "detail" ? `Project detail \u2014 ${system && system.name}` : view === "stance" ? "Approach" : "Home" }, /* @__PURE__ */ React.createElement(Header, { view, onNav: nav }), view === "detail" && system ? /* @__PURE__ */ React.createElement(SystemDetail, { system, onBack: () => setView("home"), onOpen: open }) : view === "stance" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Stance, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(SystemsIndex, { onOpen: open }), /* @__PURE__ */ React.createElement(ReadingPaths, { onOpen: open }), /* @__PURE__ */ React.createElement(EvidenceLinks, null)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Hero, { onNav: nav }), /* @__PURE__ */ React.createElement(ProofPoint, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(SystemsIndex, { onOpen: open }), /* @__PURE__ */ React.createElement(ReadingPaths, { onOpen: open }), /* @__PURE__ */ React.createElement(Stance, null), /* @__PURE__ */ React.createElement(EvidenceLinks, null)), /* @__PURE__ */ React.createElement(ContactBar, null), /* @__PURE__ */ React.createElement(Footer, null), SHOW_TWEAKS && window.TweaksPanel && /* @__PURE__ */ React.createElement(window.TweaksPanel, { title: "Tweaks" }, /* @__PURE__ */ React.createElement(window.TweakSection, { label: "Sections" }, /* @__PURE__ */ React.createElement(window.TweakToggle, { label: "Languages strip", value: tweaks.showMap !== false, onChange: (v) => setTweak("showMap", v) }))));
+  return /* @__PURE__ */ React.createElement("div", { "data-screen-label": view === "detail" ? `Project detail \u2014 ${system && system.name}` : view === "stance" ? "Approach" : "Home" }, /* @__PURE__ */ React.createElement(Header, { view, onNav: nav }), view === "detail" && system ? /* @__PURE__ */ React.createElement(SystemDetail, { system, onBack: () => setView("home"), onOpen: open }) : view === "stance" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Stance, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(SystemsIndex, { onOpen: open }), /* @__PURE__ */ React.createElement(ReadingPaths, { onOpen: open }), /* @__PURE__ */ React.createElement(EvidenceLinks, null)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Hero, { onNav: nav }), /* @__PURE__ */ React.createElement(ProofPoint, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(SystemsIndex, { onOpen: open }), /* @__PURE__ */ React.createElement(ReadingPaths, { onOpen: open }), /* @__PURE__ */ React.createElement(Stance, null), /* @__PURE__ */ React.createElement(EvidenceLinks, null)), /* @__PURE__ */ React.createElement(ContactBar, null), /* @__PURE__ */ React.createElement(Footer, null));
 }
 window.ProfilePage = ProfilePage;
 })();

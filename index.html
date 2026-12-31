@@ -55,21 +55,10 @@
   <script src="vendor/react.production.min.js"></script>
   <script src="vendor/react-dom.production.min.js"></script>
   <script src="console-ds/_ds_bundle.js"></script>
-  <script src="dist/tweaks-panel.js"></script>
   <script src="repo-data.jsx"></script>
   <script src="dist/profile.js"></script>
 
   <script>
-    // Machine-edited region: the Tweaks host rewrites the JSON between the
-    // EDITMODE markers on disk when a control changes (tweaks-panel.jsx's
-    // __edit_mode_set_keys protocol), so this assignment stays inline, in
-    // this file, exactly as it is.
-    window.TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-      "mode": "dark",
-      "accent": "console",
-      "showMap": true
-    }/*EDITMODE-END*/;
-
     // Written as React.createElement rather than <window.ProfilePage /> so
     // this block needs no compilation at all. It is the one script on the
     // page that has to stay hand-edited; a single JSX tag here would drag the

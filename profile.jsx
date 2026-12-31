@@ -18,15 +18,6 @@ const { Button, IconButton, Tile, Tag, Tabs, Tooltip } =
 const { REPOS } = window.PORTFOLIO;
 const PROFILE_GH = window.PORTFOLIO.GH;
 
-// Gate the dev/edit TweaksPanel: only on localhost or with an explicit ?tweaks
-// flag. Hidden on the public github.io site.
-const SHOW_TWEAKS = (() => {
-  try {
-    if (new URLSearchParams(location.search).has('tweaks')) return true;
-    return /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname);
-  } catch (e) { return false; }
-})();
-
 const IC = 'console-ds/assets/icons';
 const inv = { filter: 'invert(96%)' };
 
@@ -522,7 +513,6 @@ function Footer() {
 // PAGE
 // ===================================================================
 function ProfilePage() {
-  const [tweaks, setTweak] = window.useTweaks ? window.useTweaks(window.TWEAK_DEFAULTS) : [window.TWEAK_DEFAULTS, () => {}];
   const [view, setView] = React.useState('home');
   const [systemId, setSystemId] = React.useState(null);
 
@@ -535,9 +525,8 @@ function ProfilePage() {
   const system = SYSTEMS.find((x) => x.id === systemId);
 
   React.useEffect(() => {
-    // Console is a single fixed dark palette — no mode/accent switching. We
-    // still set the two attributes so a lingering styleguide/tweaks toggle
-    // resolves to the same tokens rather than an unstyled fallback.
+    // Console is a single fixed dark palette — no mode/accent switching. Keep
+    // the two attributes pinned on <html> so tokens always resolve consistently.
     const root = document.documentElement;
     root.setAttribute('data-mode', 'dark');
     root.setAttribute('data-accent', 'console');
@@ -555,14 +544,6 @@ function ProfilePage() {
       )}
       <ContactBar />
       <Footer />
-
-      {SHOW_TWEAKS && window.TweaksPanel && (
-        <window.TweaksPanel title="Tweaks">
-          <window.TweakSection label="Sections">
-            <window.TweakToggle label="Languages strip" value={tweaks.showMap !== false} onChange={(v) => setTweak('showMap', v)} />
-          </window.TweakSection>
-        </window.TweaksPanel>
-      )}
     </div>
   );
 }

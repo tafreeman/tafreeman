@@ -156,7 +156,6 @@ test('index.html loads no CDN script and no in-browser compiler', async () => {
     expect.arrayContaining([
       'vendor/react.production.min.js',
       'vendor/react-dom.production.min.js',
-      'dist/tweaks-panel.js',
       'dist/profile.js',
     ])
   );
