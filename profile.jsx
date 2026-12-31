@@ -105,27 +105,75 @@ const SYSTEMS = REPOS
   .sort((a, b) => (SYSTEM_META[a.id]?.order ?? 99) - (SYSTEM_META[b.id]?.order ?? 99));
 
 // ===================================================================
+// ROUTING — static-safe hash URLs (#/, #/projects/<id>, #/approach)
+// ===================================================================
+const DEFAULT_TITLE = 'Andy Freeman — AI Engineering';
+
+function parseRoute(hash) {
+  const raw = (hash || '').replace(/^#/, '');
+  if (raw === '/approach' || raw === '/approach/') {
+    return { view: 'stance', systemId: null };
+  }
+  const match = raw.match(/^\/projects\/([^/?#]+)\/?$/);
+  if (match) {
+    let id = match[1];
+    try { id = decodeURIComponent(id); } catch (_) { /* keep raw segment */ }
+    if (SYSTEMS.some((s) => s.id === id)) {
+      return { view: 'detail', systemId: id };
+    }
+  }
+  return { view: 'home', systemId: null };
+}
+
+function routeToHash(view, systemId) {
+  if (view === 'detail' && systemId) return `#/projects/${encodeURIComponent(systemId)}`;
+  if (view === 'stance') return '#/approach';
+  return '#/';
+}
+
+function isPlainClick(e) {
+  return !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0;
+}
+
+// ===================================================================
 // CHROME — wordmark + header
 // ===================================================================
-function Wordmark() {
+function Wordmark({ onNav }) {
   return (
-    <a href="#" onClick={(e) => e.preventDefault()} style={{
-      font: '600 1rem/1 var(--font-mono)', color: 'var(--fg-1)',
-      textDecoration: 'none', letterSpacing: '-0.3px', display: 'inline-flex',
-    }}>
+    <a
+      href="#/"
+      onClick={(e) => {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        if (onNav) onNav('home');
+      }}
+      style={{
+        font: '600 1rem/1 var(--font-mono)', color: 'var(--fg-1)',
+        textDecoration: 'none', letterSpacing: '-0.3px', display: 'inline-flex',
+      }}
+    >
       tafreeman<span style={{ color: 'var(--accent)' }}>▊</span>
     </a>
   );
 }
 
 function Header({ view, onNav }) {
-  const item = (label, target, active) => (
-    <a href="#" onClick={(e) => { e.preventDefault(); onNav(target); }} style={{
-      font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase',
-      color: active ? 'var(--fg-1)' : 'var(--fg-2)', textDecoration: 'none',
-      padding: '0 var(--sp-sm)', height: 48, display: 'inline-flex', alignItems: 'center',
-      boxShadow: active ? 'inset 0 -2px 0 var(--accent)' : 'none',
-    }}>{label}</a>
+  const item = (label, target, href, active) => (
+    <a
+      href={href}
+      aria-current={active ? 'page' : undefined}
+      onClick={(e) => {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        onNav(target);
+      }}
+      style={{
+        font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase',
+        color: active ? 'var(--fg-1)' : 'var(--fg-2)', textDecoration: 'none',
+        padding: '0 var(--sp-sm)', height: 48, display: 'inline-flex', alignItems: 'center',
+        boxShadow: active ? 'inset 0 -2px 0 var(--accent)' : 'none',
+      }}
+    >{label}</a>
   );
   return (
     <header style={{
@@ -134,10 +182,10 @@ function Header({ view, onNav }) {
       padding: '0 var(--sp-md)', background: 'rgba(0,0,0,0.85)',
       borderBottom: '1px solid var(--border-soft)',
     }}>
-      <Wordmark />
-      <nav style={{ display: 'flex', height: 48 }}>
-        {item('Projects', 'home', view === 'home' || view === 'detail')}
-        {item('Approach', 'stance', view === 'stance')}
+      <Wordmark onNav={onNav} />
+      <nav aria-label="Primary" style={{ display: 'flex', height: 48 }}>
+        {item('Projects', 'home', '#/', view === 'home' || view === 'detail')}
+        {item('Approach', 'stance', '#/approach', view === 'stance')}
       </nav>
       <div className="profile-header-actions" style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
         <Tooltip text="github.com/tafreeman">
@@ -145,9 +193,6 @@ function Header({ view, onNav }) {
             <img src={`${IC}/launch.svg`} style={inv} alt="" />
           </IconButton>
         </Tooltip>
-        <IconButton label="Search" onClick={() => window.open(PROFILE_GH + '?tab=repositories', '_blank', 'noopener')}>
-          <img src={`${IC}/search.svg`} style={inv} alt="" />
-        </IconButton>
       </div>
     </header>
   );
@@ -157,6 +202,12 @@ function Header({ view, onNav }) {
 // HOME — cinematic hero, horizon rule, systems index, stance
 // ===================================================================
 function Hero({ onNav }) {
+  const scrollToProjects = () => {
+    const el = document.getElementById('projects');
+    if (!el) return;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
   return (
     <section style={{ position: 'relative', minHeight: 520, display: 'flex', alignItems: 'flex-end', overflow: 'hidden', background: 'var(--void, #000000)' }}>
       <div style={{ position: 'relative', zIndex: 1, padding: 'var(--sp-2xl) var(--sp-xl) var(--sp-xl)', maxWidth: 900, width: '100%', boxSizing: 'border-box' }}>
@@ -172,7 +223,7 @@ function Hero({ onNav }) {
           does the rest, and tests and evaluations show whether it works.
         </p>
         <div style={{ display: 'flex', gap: 'var(--sp-sm)' }}>
-          <Button icon={<img src={`${IC}/arrow--right.svg`} alt="" />} onClick={() => onNav('detail', SYSTEMS[0].id)}>
+          <Button icon={<img src={`${IC}/arrow--right.svg`} alt="" />} onClick={scrollToProjects}>
             View public projects
           </Button>
           <Button variant="secondary" onClick={() => onNav('stance')}>How I work</Button>
@@ -226,7 +277,7 @@ function SystemTile({ s, onOpen }) {
 
 function SystemsIndex({ onOpen }) {
   return (
-    <section style={{ background: 'var(--bg)', padding: 'var(--sp-3xl) var(--sp-xl)' }}>
+    <section id="projects" style={{ background: 'var(--bg)', padding: 'var(--sp-3xl) var(--sp-xl)', scrollMarginTop: 48 }}>
       <div className="profile-project-heading" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 'var(--sp-sm)' }}>
         <h2 style={{ font: '400 1.25rem/1.4 var(--font-display)', margin: 0 }}>Selected public work</h2>
         <span style={{ font: 'var(--fw-regular) 0.875rem/1.42857 var(--font-mono)', color: 'var(--fg-2)' }}>{SYSTEMS.length} public projects</span>
@@ -500,10 +551,10 @@ function ContactBar() {
   );
 }
 
-function Footer() {
+function Footer({ onNav }) {
   return (
     <footer className="profile-footer" style={{ background: 'var(--bg-deep)', borderTop: '1px solid var(--border-soft)', padding: 'var(--sp-md) var(--sp-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Wordmark />
+      <Wordmark onNav={onNav} />
       <span style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', color: 'var(--fg-2)' }}>© {new Date().getFullYear()} Andy Freeman · public AI engineering portfolio</span>
     </footer>
   );
@@ -513,16 +564,45 @@ function Footer() {
 // PAGE
 // ===================================================================
 function ProfilePage() {
-  const [view, setView] = React.useState('home');
-  const [systemId, setSystemId] = React.useState(null);
+  const [route, setRoute] = React.useState(() => parseRoute(window.location.hash));
+  const { view, systemId } = route;
 
-  const open = (id) => { setSystemId(id); setView('detail'); window.scrollTo(0, 0); };
-  const nav = (target, id) => {
-    if (target === 'detail' && id) return open(id);
-    setView(target === 'stance' ? 'stance' : 'home');
+  const navigate = (target, id) => {
+    const next = target === 'detail' && id && SYSTEMS.some((x) => x.id === id)
+      ? { view: 'detail', systemId: id }
+      : target === 'stance'
+        ? { view: 'stance', systemId: null }
+        : { view: 'home', systemId: null };
+    const nextHash = routeToHash(next.view, next.systemId);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+    setRoute(next);
     window.scrollTo(0, 0);
   };
+
+  const open = (id) => navigate('detail', id);
+  const nav = (target, id) => navigate(target, id);
   const system = SYSTEMS.find((x) => x.id === systemId);
+
+  React.useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseRoute(window.location.hash));
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  React.useEffect(() => {
+    if (view === 'detail' && system) {
+      document.title = `${system.name} — Andy Freeman`;
+    } else if (view === 'stance') {
+      document.title = 'Approach — Andy Freeman';
+    } else {
+      document.title = DEFAULT_TITLE;
+    }
+  }, [view, system]);
 
   React.useEffect(() => {
     // Console is a single fixed dark palette — no mode/accent switching. Keep
@@ -536,14 +616,14 @@ function ProfilePage() {
     <div data-screen-label={view === 'detail' ? `Project detail — ${system && system.name}` : view === 'stance' ? 'Approach' : 'Home'}>
       <Header view={view} onNav={nav} />
       {view === 'detail' && system ? (
-        <SystemDetail system={system} onBack={() => { setView('home'); window.scrollTo(0, 0); }} onOpen={open} />
+        <SystemDetail key={system.id} system={system} onBack={() => nav('home')} onOpen={open} />
       ) : view === 'stance' ? (
         <React.Fragment><Stance /><HorizonRule /><SystemsIndex onOpen={open} /><ReadingPaths onOpen={open} /><EvidenceLinks /></React.Fragment>
       ) : (
         <React.Fragment><Hero onNav={nav} /><ProofPoint /><HorizonRule /><SystemsIndex onOpen={open} /><ReadingPaths onOpen={open} /><Stance /><EvidenceLinks /></React.Fragment>
       )}
       <ContactBar />
-      <Footer />
+      <Footer onNav={nav} />
     </div>
   );
 }
