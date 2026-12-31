@@ -934,7 +934,10 @@ function Tabs({
 }) {
   useInjectedCss('con-tabs-css', css);
   const [internal, setInternal] = React.useState(defaultSelected);
-  const idx = selected !== undefined ? selected : internal;
+  if (tabs.length === 0) return null;
+  const rawIdx = selected !== undefined ? selected : internal;
+  const safeIdx = Number.isFinite(rawIdx) ? rawIdx : 0;
+  const idx = Math.min(Math.max(0, safeIdx), tabs.length - 1);
   const current = tabs[idx];
   return /*#__PURE__*/React.createElement("div", {
     className: "con-tabs",
