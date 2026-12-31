@@ -4,7 +4,7 @@
 //   npm run verify:build   # rebuild in memory, fail if the committed copy drifted
 //
 // WHY THIS EXISTS: index.html used to fetch react, react-dom and
-// @babel/standalone from unpkg and compile profile.jsx / tweaks-panel.jsx in
+// @babel/standalone from unpkg and compile profile.jsx in
 // the visitor's browser on every single load. That put first render behind
 // three third-party requests plus an in-page compiler: a cold-start cost on a
 // page that is otherwise a handful of static files, a permanently blank #root
@@ -20,7 +20,7 @@
 // the blank-page mode; self-hosting the webfonts is what would close it.
 //
 // COMPILE, DON'T BUNDLE: these files are classic global scripts, not ES
-// modules — profile.jsx reads window.PORTFOLIO, window.TweaksPanel and the
+// modules — profile.jsx reads window.PORTFOLIO and the
 // design-system primitives off the global object instead of importing them,
 // and index.html owns the load order. So this runs esbuild's JSX *transform*
 // once per file and emits a plain-JS sibling that is loaded exactly where its
@@ -45,7 +45,7 @@ const VENDOR_DIR = path.join(REPO_ROOT, "vendor");
 // Sources compiled 1:1 into dist/. Each one must keep handing itself to the
 // page through `window` (Object.assign(window, …) / window.ProfilePage = …),
 // because the IIFE wrapper below denies it any other way out.
-const JSX_SOURCES = ["tweaks-panel.jsx", "profile.jsx"];
+const JSX_SOURCES = ["profile.jsx"];
 
 // Third-party runtime copied out of node_modules into vendor/. It has to be
 // the UMD build specifically: that is the one that defines the `React` and

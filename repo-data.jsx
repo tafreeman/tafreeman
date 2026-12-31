@@ -11,32 +11,11 @@
 
 const GH = "https://github.com/tafreeman";
 
-// Gate the dev/edit TweaksPanel: only on localhost or with an explicit ?tweaks
-// flag. Hidden on the public github.io site. Exposed ONLY as a window.PORTFOLIO
-// property (computed inline below) — deliberately NOT a top-level binding.
-// Originally it could not be one: profile.jsx declares its own top-level
-// `const SHOW_TWEAKS` and both files shared a single global lexical scope on
-// index.html, so a top-level const of that name here failed the page outright
-// with "SHOW_TWEAKS has already been declared". profile.jsx now ships wrapped
-// in an IIFE (scripts/build-js.mjs), so that particular collision can no
-// longer fire — but this file is still loaded as raw source into the scope it
-// shares with index.html's inline block, so keep new values on
-// window.PORTFOLIO instead of finding out which name collides next.
-
 // Only public, active repositories are listed. `url` is the primary visitor
 // destination (a project site where available, otherwise the repository),
 // `repo` is the public source, and `img` is the matching social card.
 window.PORTFOLIO = {
   GH,
-  SHOW_TWEAKS: (() => {
-    if (typeof location === "undefined") return false;
-    try {
-      if (new URLSearchParams(location.search).has("tweaks")) return true;
-      return /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname);
-    } catch (e) {
-      return false;
-    }
-  })(),
   REPOS: [
     {
       id: "agentic-evalkit",
