@@ -102,11 +102,10 @@ them as `--ease-out/in-out` and `--dur-fast/base/slow`.
 ## Components
 
 Vendored in [`console-ds/_ds_bundle.js`](console-ds/_ds_bundle.js) under the
-`window.ConsoleDesignSystem_e08854` namespace (generated — do not hand-edit; it lists its own
-source hashes in a header comment). `profile.jsx` destructures what it needs:
-`Button`, `IconButton`, `Tile`, `Tag`, `Tabs`, `Tooltip`. The bundle also
-ships `InlineNotification`, `CodeSnippet`, `Modal`, `Checkbox`, `RadioGroup`, `Select`, `TextInput`, and `Toggle` for
-surfaces that need them. Each component injects its own scoped CSS the first time it mounts
+`window.ConsoleDesignSystem_e08854` namespace (it lists its own source hashes
+in a header comment). The bundle is trimmed to ship only the six primitives
+used by `profile.jsx`: `Button`, `IconButton`, `Tile`, `Tag`, `Tabs`, and
+`Tooltip`. Each component injects its own scoped CSS the first time it mounts
 (`useInjectedCss`), reading the Console token names directly — not `tokens.css`.
 
 ---
