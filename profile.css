@@ -1,6 +1,10 @@
 /* Responsive composition for the live profile. Colors, type, and spacing
    continue to come from the vendored Console design system. */
 
+:root {
+  --profile-gutter: var(--sp-xl);
+}
+
 .profile-hero-title {
   text-wrap: balance;
 }
@@ -12,6 +16,10 @@
 }
 
 @media (max-width: 700px) {
+  :root {
+    --profile-gutter: var(--sp-sm);
+  }
+
   .profile-hero-title {
     font-size: 3.25rem !important;
     line-height: 1.08 !important;
