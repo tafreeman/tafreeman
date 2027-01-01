@@ -18,7 +18,7 @@ const { Button, IconButton, Tile, Tag, Tabs, Tooltip } =
 const { REPOS } = window.PORTFOLIO;
 const PROFILE_GH = window.PORTFOLIO.GH;
 
-const IC = 'console-ds/assets/icons';
+const IC = 'assets/icons';
 const inv = { filter: 'invert(96%)' };
 
 // Tier-colored tags remain available for the three established project types.

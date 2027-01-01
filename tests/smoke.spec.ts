@@ -326,7 +326,71 @@ test('mobile layout at 375x812 has zero horizontal overflow, stacked case study 
 });
 
 // ---------------------------------------------------------------------------
-// Test 6 — outbound link health checks (requires network access)
+// Test 6 — rendered icons load from assets/icons with HTTP 200 and non-zero width
+// ---------------------------------------------------------------------------
+test('all rendered icons on home and project detail views load with HTTP 200 and non-zero width', async ({ page }) => {
+  const iconStatuses = new Map<string, number>();
+  page.on('response', (res) => {
+    const pathname = new URL(res.url()).pathname;
+    if (pathname.endsWith('.svg')) {
+      iconStatuses.set(pathname, res.status());
+    }
+  });
+
+  const assertRenderedIconsLoaded = async (viewLabel: string) => {
+    await page.waitForFunction(() => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      return imgs.length > 0 && imgs.every((img) => img.complete);
+    }, { timeout: 15_000 });
+
+    const icons = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('img')).map((img) => ({
+        rawSrc: img.getAttribute('src') || '',
+        pathname: new URL(img.src).pathname,
+        complete: img.complete,
+        naturalWidth: img.naturalWidth,
+        renderedWidth: img.getBoundingClientRect().width,
+      }))
+    );
+
+    expect(icons.length, `expected at least one rendered <img> icon on ${viewLabel}`).toBeGreaterThan(0);
+
+    for (const icon of icons) {
+      expect(
+        icon.rawSrc,
+        `expected icon on ${viewLabel} to load from assets/icons/, got ${icon.rawSrc}`
+      ).toMatch(/^assets\/icons\/.+\.svg$/);
+      expect(
+        iconStatuses.get(icon.pathname),
+        `expected HTTP 200 for ${icon.pathname} on ${viewLabel}`
+      ).toBe(200);
+      expect(icon.complete, `expected ${icon.rawSrc} on ${viewLabel} to finish loading`).toBe(true);
+      expect(icon.naturalWidth, `expected ${icon.rawSrc} on ${viewLabel} to have naturalWidth > 0`).toBeGreaterThan(0);
+      expect(icon.renderedWidth, `expected ${icon.rawSrc} on ${viewLabel} to have rendered width > 0`).toBeGreaterThan(0);
+    }
+
+    return icons.map((i) => i.rawSrc);
+  };
+
+  await page.goto('/');
+  await expect(page.locator('#root')).not.toBeEmpty({ timeout: 45_000 });
+  const homeIcons = await assertRenderedIconsLoaded('home view');
+  expect(homeIcons).toEqual(expect.arrayContaining(['assets/icons/launch.svg', 'assets/icons/arrow--right.svg']));
+
+  await page.getByRole('button', { name: 'Agentic Runtime Platform', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Agentic Runtime Platform' })).toBeVisible();
+  const detailIcons = await assertRenderedIconsLoaded('project detail view');
+  expect(detailIcons).toEqual(
+    expect.arrayContaining([
+      'assets/icons/launch.svg',
+      'assets/icons/arrow--left.svg',
+      'assets/icons/play.svg',
+    ])
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Test 7 — outbound link health checks (requires network access)
 // ---------------------------------------------------------------------------
 test('outbound links respond', { tag: '@network' }, async () => {
   // Every public repo's primary URL, derived from repo-data.jsx rather than
