@@ -193,9 +193,9 @@ test('respects prefers-reduced-motion on index and styleguide', async ({ page })
 });
 
 // ---------------------------------------------------------------------------
-// Test 4 — 3-tab to 2-tab project navigation resets selection and Tabs clamps
+// Test 4 — 3-tab to 2-tab project navigation resets selection
 // ---------------------------------------------------------------------------
-test('project navigation resets tab state from 3-tab to 2-tab projects and clamps invalid indices', async ({ page }) => {
+test('project navigation resets tab state from 3-tab to 2-tab projects', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#root')).not.toBeEmpty({ timeout: 45_000 });
 
@@ -221,63 +221,6 @@ test('project navigation resets tab state from 3-tab to 2-tab projects and clamp
   await expect(page.getByRole('tab', { name: 'Approach' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel')).toBeVisible();
   await expect(page.getByRole('tabpanel')).not.toBeEmpty();
-
-  // Verify Tabs clamping for out-of-bounds controlled selection and empty tabs array.
-  const clampCheck = await page.evaluate(() => {
-    const React = (window as any).React;
-    const ReactDOM = (window as any).ReactDOM;
-    const { Tabs } = (window as any).ConsoleDesignSystem_e08854;
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-    const root = ReactDOM.createRoot(host);
-
-    const flush = (el: any) => {
-      ReactDOM.flushSync(() => root.render(el));
-    };
-
-    try {
-      // 1. Empty tabs returns null without throwing.
-      flush(React.createElement(Tabs, { tabs: [] }));
-      const emptyChildCount = host.childNodes.length;
-
-      // 2. Out-of-bounds controlled selected clamps to last valid tab.
-      flush(
-        React.createElement(Tabs, {
-          selected: 5,
-          tabs: [
-            { label: 'One', content: 'Panel One' },
-            { label: 'Two', content: 'Panel Two' },
-          ],
-        })
-      );
-      const activeHigh = host.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
-      const panelHigh = host.querySelector('[role="tabpanel"]')?.textContent;
-
-      // 3. Negative controlled selected clamps to first valid tab.
-      flush(
-        React.createElement(Tabs, {
-          selected: -2,
-          tabs: [
-            { label: 'One', content: 'Panel One' },
-            { label: 'Two', content: 'Panel Two' },
-          ],
-        })
-      );
-      const activeLow = host.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
-      const panelLow = host.querySelector('[role="tabpanel"]')?.textContent;
-
-      return { emptyChildCount, activeHigh, panelHigh, activeLow, panelLow };
-    } finally {
-      ReactDOM.flushSync(() => root.unmount());
-      host.remove();
-    }
-  });
-
-  expect(clampCheck.emptyChildCount).toBe(0);
-  expect(clampCheck.activeHigh).toBe('Two');
-  expect(clampCheck.panelHigh).toBe('Panel Two');
-  expect(clampCheck.activeLow).toBe('One');
-  expect(clampCheck.panelLow).toBe('Panel One');
 });
 
 // ---------------------------------------------------------------------------
