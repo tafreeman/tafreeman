@@ -190,3 +190,41 @@ test('.nojekyll exists, so Pages serves the underscore-prefixed bundle', async (
     `index.html loads ${underscored.join(', ')}, which Jekyll strips without .nojekyll`
   ).resolves.toBeUndefined();
 });
+
+// ---------------------------------------------------------------------------
+// Test 4 — console-ds/_ds_bundle.js has every primitive profile.jsx uses
+// ---------------------------------------------------------------------------
+test('console-ds/_ds_bundle.js exports every primitive profile.jsx uses', async () => {
+  const [profileSource, bundleSource] = await Promise.all([
+    readFile('profile.jsx', 'utf8'),
+    readFile('console-ds/_ds_bundle.js', 'utf8'),
+  ]);
+
+  const destructureMatch = profileSource.match(
+    /const\s*\{([^}]+)\}\s*=\s*window\.ConsoleDesignSystem_e08854\b/
+  );
+  expect(
+    destructureMatch,
+    'expected profile.jsx to destructure primitives from window.ConsoleDesignSystem_e08854'
+  ).not.toBeNull();
+
+  const requiredPrimitives = destructureMatch![1]
+    .split(',')
+    .map(name => name.trim())
+    .filter(Boolean);
+  expect(requiredPrimitives.length).toBeGreaterThan(0);
+
+  const sandbox = { window: {} as Record<string, any> };
+  vm.createContext(sandbox);
+  vm.runInContext(bundleSource, sandbox, { filename: 'console-ds/_ds_bundle.js' });
+
+  const ds = sandbox.window.ConsoleDesignSystem_e08854;
+  expect(ds, 'bundle must install window.ConsoleDesignSystem_e08854').toBeDefined();
+  expect(ds.__errors, 'bundle must evaluate without runtime errors').toEqual([]);
+  for (const name of requiredPrimitives) {
+    expect(
+      typeof ds[name],
+      `expected console-ds/_ds_bundle.js to export ${name} for profile.jsx`
+    ).toBe('function');
+  }
+});
