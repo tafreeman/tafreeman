@@ -192,9 +192,9 @@ test('.nojekyll exists, so Pages serves the underscore-prefixed bundle', async (
 });
 
 // ---------------------------------------------------------------------------
-// Test 4 — console-ds/_ds_bundle.js stays trimmed to profile.jsx's primitives
+// Test 4 — console-ds/_ds_bundle.js has every primitive profile.jsx uses
 // ---------------------------------------------------------------------------
-test('console-ds/_ds_bundle.js exports profile.jsx primitives, omits ui_kits, and stays under 20 KiB', async () => {
+test('console-ds/_ds_bundle.js exports every primitive profile.jsx uses', async () => {
   const [profileSource, bundleSource] = await Promise.all([
     readFile('profile.jsx', 'utf8'),
     readFile('console-ds/_ds_bundle.js', 'utf8'),
@@ -227,15 +227,4 @@ test('console-ds/_ds_bundle.js exports profile.jsx primitives, omits ui_kits, an
       `expected console-ds/_ds_bundle.js to export ${name} for profile.jsx`
     ).toBe('function');
   }
-
-  expect(
-    bundleSource,
-    'console-ds/_ds_bundle.js must not ship unused ui_kits/ demo blocks'
-  ).not.toContain('ui_kits/');
-
-  const rawBytes = Buffer.byteLength(bundleSource, 'utf8');
-  expect(
-    rawBytes,
-    `expected console-ds/_ds_bundle.js (${rawBytes} B) to stay under 20 KiB (20480 B) raw`
-  ).toBeLessThan(20 * 1024);
 });

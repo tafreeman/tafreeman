@@ -105,8 +105,9 @@ Vendored in [`console-ds/_ds_bundle.js`](console-ds/_ds_bundle.js) under the
 `window.ConsoleDesignSystem_e08854` namespace (it lists its own source hashes
 in a header comment). The bundle is trimmed to ship only the six primitives
 used by `profile.jsx`: `Button`, `IconButton`, `Tile`, `Tag`, `Tabs`, and
-`Tooltip`. Each component injects its own scoped CSS the first time it mounts
-(`useInjectedCss`), reading the Console token names directly — not `tokens.css`.
+`Tooltip`. To use another one, copy its block from the design system's full
+bundle and add its name to the header and the exports. Each component injects
+its own scoped CSS the first time it mounts (`useInjectedCss`), reading the Console token names directly — not `tokens.css`.
 
 ---
 
@@ -148,7 +149,7 @@ differs from `repo-data.jsx`, but it does not compare the card text.
 |---|---|
 | `console-ds/tokens/*.css` | **Source of truth** — vendored Console design tokens |
 | `console-ds/styles.css` | Imports the token files + component CSS entry point |
-| `console-ds/_ds_bundle.js` | Vendored component primitives (generated — do not hand-edit) |
+| `console-ds/_ds_bundle.js` | Vendored component primitives, generated and then trimmed to the six that `profile.jsx` uses |
 | `tokens.css` | Legacy-name bridge onto the same Console values; also loaded standalone by `styleguide.html` |
 | `index.html` | Live profile / GitHub Pages entry |
 | `profile.jsx` | **Source** — profile React components, the project case studies, and the evidence links |
