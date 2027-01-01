@@ -193,7 +193,140 @@ test('respects prefers-reduced-motion on index and styleguide', async ({ page })
 });
 
 // ---------------------------------------------------------------------------
-// Test 4 — outbound link health checks (requires network access)
+// Test 4 — 3-tab to 2-tab project navigation resets selection
+// ---------------------------------------------------------------------------
+test('project navigation resets tab state from 3-tab to 2-tab projects', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#root')).not.toBeEmpty({ timeout: 45_000 });
+
+  // Open a 3-tab project (Agentic Runtime Platform) and switch to its 3rd tab.
+  await page.getByRole('button', { name: 'Agentic Runtime Platform', exact: true }).click();
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveCount(3);
+
+  await page.getByRole('tab', { name: 'Case study' }).click();
+  await expect(page.getByRole('tab', { name: 'Case study' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('tabpanel')).toContainText('Problem');
+
+  // Step to the adjacent 2-tab project (ExecutionKit) via the prev/next footer.
+  await page.getByRole('button', { name: /ExecutionKit\s*→/ }).click();
+  await expect(page.getByRole('tab')).toHaveCount(2);
+  await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('tabpanel')).not.toBeEmpty();
+
+  // Single-project tab switching still works after reset.
+  await page.getByRole('tab', { name: 'Approach' }).click();
+  await expect(page.getByRole('tab', { name: 'Approach' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('tabpanel')).not.toBeEmpty();
+});
+
+// ---------------------------------------------------------------------------
+// Test 5 — mobile 375x812 layout: zero overflow, stacked CaseStudyRows, wrapped buttons
+// ---------------------------------------------------------------------------
+test('mobile layout at 375x812 has zero horizontal overflow, stacked case study rows, and wrapped buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await expect(page.locator('#root')).not.toBeEmpty({ timeout: 45_000 });
+
+  const assertNoOverflow = async (label: string) => {
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(
+      metrics.scrollWidth,
+      `expected zero horizontal overflow on ${label} (scrollWidth=${metrics.scrollWidth}, innerWidth=${metrics.innerWidth})`
+    ).toBeLessThanOrEqual(metrics.innerWidth);
+  };
+
+  // Home hub: reduced gutter, wrapped Hero CTA row, no overflow.
+  await assertNoOverflow('home hub');
+  const heroWrap = await page.evaluate(() => {
+    const btn = Array.from(document.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('View public projects')
+    );
+    const row = btn?.parentElement;
+    return row ? getComputedStyle(row).flexWrap : null;
+  });
+  expect(heroWrap).toBe('wrap');
+
+  // 3-tab project detail: Case study rows stack vertically with readable prose width.
+  await page.getByRole('button', { name: 'Agentic Runtime Platform', exact: true }).click();
+  await page.getByRole('tab', { name: 'Case study' }).click();
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await assertNoOverflow('ARP case study');
+
+  const caseStudyLayout = await page.evaluate(() => {
+    const items = Array.from(
+      document.querySelectorAll('[role="tabpanel"] .profile-approach-item')
+    );
+    return items.map((item) => {
+      const label = item.querySelector('.profile-approach-label') as HTMLElement | null;
+      const prose = label?.nextElementSibling as HTMLElement | null;
+      const labelRect = label?.getBoundingClientRect();
+      const proseRect = prose?.getBoundingClientRect();
+      return {
+        flexDirection: getComputedStyle(item).flexDirection,
+        labelBottom: labelRect?.bottom ?? 0,
+        proseTop: proseRect?.top ?? 0,
+        proseWidth: proseRect?.width ?? 0,
+      };
+    });
+  });
+
+  expect(caseStudyLayout.length).toBeGreaterThanOrEqual(4);
+  for (const row of caseStudyLayout) {
+    expect(row.flexDirection).toBe('column');
+    expect(row.proseTop).toBeGreaterThanOrEqual(row.labelBottom - 1);
+    expect(row.proseWidth).toBeGreaterThan(280);
+  }
+
+  // 2-tab project detail (ExecutionKit) has two long prev/next footer buttons.
+  await page.getByRole('button', { name: /ExecutionKit\s*→/ }).click();
+  await expect(page.getByRole('tab')).toHaveCount(2);
+  await assertNoOverflow('ExecutionKit detail');
+
+  const footerCheck = await page.evaluate(() => {
+    const prev = Array.from(document.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Agentic Runtime Platform')
+    );
+    const next = Array.from(document.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Financial Scenario Engine')
+    );
+    const footer = prev?.parentElement;
+    const prevRect = prev?.getBoundingClientRect();
+    const nextRect = next?.getBoundingClientRect();
+    return {
+      flexWrap: footer ? getComputedStyle(footer).flexWrap : null,
+      prevRect: prevRect
+        ? { left: prevRect.left, right: prevRect.right, top: prevRect.top, bottom: prevRect.bottom }
+        : null,
+      nextRect: nextRect
+        ? { left: nextRect.left, right: nextRect.right, top: nextRect.top, bottom: nextRect.bottom }
+        : null,
+    };
+  });
+
+  expect(footerCheck.flexWrap).toBe('wrap');
+  expect(footerCheck.prevRect).not.toBeNull();
+  expect(footerCheck.nextRect).not.toBeNull();
+  expect(footerCheck.prevRect!.left).toBeGreaterThanOrEqual(-0.5);
+  expect(footerCheck.prevRect!.right).toBeLessThanOrEqual(375.5);
+  expect(footerCheck.nextRect!.left).toBeGreaterThanOrEqual(-0.5);
+  expect(footerCheck.nextRect!.right).toBeLessThanOrEqual(375.5);
+  // Buttons should not overlap horizontally or vertically.
+  const separated =
+    footerCheck.nextRect!.top >= footerCheck.prevRect!.bottom - 1 ||
+    footerCheck.prevRect!.top >= footerCheck.nextRect!.bottom - 1 ||
+    footerCheck.nextRect!.left >= footerCheck.prevRect!.right - 1;
+  expect(separated).toBe(true);
+});
+
+// ---------------------------------------------------------------------------
+// Test 6 — outbound link health checks (requires network access)
 // ---------------------------------------------------------------------------
 test('outbound links respond', { tag: '@network' }, async () => {
   // Every public repo's primary URL, derived from repo-data.jsx rather than

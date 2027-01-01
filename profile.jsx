@@ -210,7 +210,7 @@ function Hero({ onNav }) {
   };
   return (
     <section style={{ position: 'relative', minHeight: 520, display: 'flex', alignItems: 'flex-end', overflow: 'hidden', background: 'var(--void, #000000)' }}>
-      <div style={{ position: 'relative', zIndex: 1, padding: 'var(--sp-2xl) var(--sp-xl) var(--sp-xl)', maxWidth: 900, width: '100%', boxSizing: 'border-box' }}>
+      <div style={{ position: 'relative', zIndex: 1, padding: 'var(--sp-2xl) var(--profile-gutter, var(--sp-xl)) var(--sp-xl)', maxWidth: 900, width: '100%', boxSizing: 'border-box' }}>
         <div style={{
           font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase',
           color: 'var(--accent-hover)', marginBottom: 'var(--sp-sm)',
@@ -222,7 +222,7 @@ function Hero({ onNav }) {
           I build software where AI models do bounded jobs, plain code
           does the rest, and tests and evaluations show whether it works.
         </p>
-        <div style={{ display: 'flex', gap: 'var(--sp-sm)' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-sm)', flexWrap: 'wrap' }}>
           <Button icon={<img src={`${IC}/arrow--right.svg`} alt="" />} onClick={scrollToProjects}>
             View public projects
           </Button>
@@ -234,7 +234,7 @@ function Hero({ onNav }) {
 }
 
 function HorizonRule() {
-  return <div style={{ height: 1, background: 'var(--gradient-brand)', margin: '0 var(--sp-xl)' }}></div>;
+  return <div style={{ height: 1, background: 'var(--gradient-brand)', margin: '0 var(--profile-gutter, var(--sp-xl))' }}></div>;
 }
 
 // A concrete result, right after the hero and before anything else —
@@ -247,7 +247,7 @@ function ProofPoint() {
     { cs: CASE_STUDIES['agentic-evalkit'], name: 'EvalKit' },
   ];
   return (
-    <section style={{ background: 'var(--bg)', borderBottom: '1px solid var(--border-soft)', padding: 'var(--sp-md) var(--sp-xl)', display: 'flex', gap: 'var(--sp-xl)', flexWrap: 'wrap' }}>
+    <section style={{ background: 'var(--bg)', borderBottom: '1px solid var(--border-soft)', padding: 'var(--sp-md) var(--profile-gutter, var(--sp-xl))', display: 'flex', gap: 'var(--sp-xl)', flexWrap: 'wrap' }}>
       {items.map(({ cs, name }) => (
         <a key={name} href={cs.link.href} target="_blank" rel="noopener" style={{
           display: 'flex', alignItems: 'baseline', gap: 8, textDecoration: 'none',
@@ -277,7 +277,7 @@ function SystemTile({ s, onOpen }) {
 
 function SystemsIndex({ onOpen }) {
   return (
-    <section id="projects" style={{ background: 'var(--bg)', padding: 'var(--sp-3xl) var(--sp-xl)', scrollMarginTop: 48 }}>
+    <section id="projects" style={{ background: 'var(--bg)', padding: 'var(--sp-3xl) var(--profile-gutter, var(--sp-xl))', scrollMarginTop: 48 }}>
       <div className="profile-project-heading" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 'var(--sp-sm)' }}>
         <h2 style={{ font: '400 1.25rem/1.4 var(--font-display)', margin: 0 }}>Selected public work</h2>
         <span style={{ font: 'var(--fw-regular) 0.875rem/1.42857 var(--font-mono)', color: 'var(--fg-2)' }}>{SYSTEMS.length} public projects</span>
@@ -319,7 +319,7 @@ function ReadingPaths({ onOpen }) {
   ];
   const labelStyle = { font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--fg-2)', marginBottom: 'var(--sp-sm)' };
   return (
-    <section style={{ background: 'var(--bg-deep)', padding: 'var(--sp-lg) var(--sp-xl)', borderTop: '1px solid var(--border-soft)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 'var(--sp-xl)' }}>
+    <section style={{ background: 'var(--bg-deep)', padding: 'var(--sp-lg) var(--profile-gutter, var(--sp-xl))', borderTop: '1px solid var(--border-soft)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 'var(--sp-xl)' }}>
       <div>
         <div style={labelStyle}>REVIEWING FOR A ROLE</div>
         <p style={{ margin: '0 0 8px', color: 'var(--fg-2)', fontSize: 13 }}>
@@ -354,7 +354,7 @@ function ReadingPaths({ onOpen }) {
 
 function Stance() {
   return (
-    <section className="profile-approach" style={{ background: 'var(--bg-deep)', padding: 'var(--sp-3xl) var(--sp-xl)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-xl)' }}>
+    <section className="profile-approach" style={{ background: 'var(--bg-deep)', padding: 'var(--sp-3xl) var(--profile-gutter, var(--sp-xl))', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-xl)' }}>
       <div>
         <div style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--fg-2)', marginBottom: 'var(--sp-sm)' }}>HOW I WORK</div>
         <p style={{ font: 'italic 300 1.5rem/1.3 var(--font-serif)', color: 'var(--fg-1)', margin: 0, maxWidth: '26ch' }}>
@@ -389,8 +389,8 @@ function CaseStudyRows({ cs }) {
   return (
     <div style={{ paddingTop: 'var(--sp-md)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-md)', maxWidth: '68ch' }}>
       {rows.map(([t, d]) => (
-        <div key={t} style={{ display: 'flex', gap: 'var(--sp-sm)', borderTop: '1px solid var(--border-soft)', paddingTop: 'var(--sp-sm)' }}>
-          <span style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--warning)', width: 130, flex: 'none' }}>{t}</span>
+        <div className="profile-approach-item" key={t} style={{ display: 'flex', gap: 'var(--sp-sm)', borderTop: '1px solid var(--border-soft)', paddingTop: 'var(--sp-sm)' }}>
+          <span className="profile-approach-label" style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--warning)', width: 130, flex: 'none' }}>{t}</span>
           <span style={{ color: 'var(--fg-2)' }}>{d}</span>
         </div>
       ))}
@@ -413,7 +413,7 @@ function SystemDetail({ system, onBack, onOpen }) {
   const stats = [['language', s.lang], s.status ? ['status', s.status] : null].filter(Boolean);
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
-      <div style={{ padding: 'var(--sp-lg) var(--sp-xl) 0' }}>
+      <div style={{ padding: 'var(--sp-lg) var(--profile-gutter, var(--sp-xl)) 0' }}>
         <button onClick={onBack} style={{
           appearance: 'none', background: 'transparent', border: 'none', cursor: 'pointer',
           display: 'inline-flex', alignItems: 'center', gap: 8, padding: 0,
@@ -449,8 +449,8 @@ function SystemDetail({ system, onBack, onOpen }) {
           </div>
         )}
       </div>
-      <div style={{ padding: '0 var(--sp-xl) var(--sp-xl)' }}>
-        <Tabs tabs={[
+      <div style={{ padding: '0 var(--profile-gutter, var(--sp-xl)) var(--sp-xl)' }}>
+        <Tabs key={s.id} tabs={[
           {
             label: 'Overview',
             content: (
@@ -473,7 +473,7 @@ function SystemDetail({ system, onBack, onOpen }) {
           }] : []),
         ]} />
       </div>
-      <div style={{ borderTop: '1px solid var(--border-soft)', padding: 'var(--sp-sm) var(--sp-xl)', display: 'flex', justifyContent: 'space-between' }}>
+      <div style={{ borderTop: '1px solid var(--border-soft)', padding: 'var(--sp-sm) var(--profile-gutter, var(--sp-xl))', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--sp-sm)' }}>
         {idx > 0 ? (
           <Button variant="ghost" onClick={() => onOpen(SYSTEMS[idx - 1].id)}>← {SYSTEMS[idx - 1].name}</Button>
         ) : <span></span>}
@@ -521,7 +521,7 @@ function EvidenceLinks() {
     },
   ];
   return (
-    <section style={{ background: 'var(--bg-deep)', padding: 'var(--sp-lg) var(--sp-xl)', borderTop: '1px solid var(--border-soft)' }}>
+    <section style={{ background: 'var(--bg-deep)', padding: 'var(--sp-lg) var(--profile-gutter, var(--sp-xl))', borderTop: '1px solid var(--border-soft)' }}>
       <div style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--fg-2)', marginBottom: 'var(--sp-sm)' }}>
         Evidence, not a language count
       </div>
@@ -543,7 +543,7 @@ function EvidenceLinks() {
 function ContactBar() {
   const linkStyle = { font: 'var(--fw-regular) 0.8125rem/1.4 var(--font-mono)', color: 'var(--accent)', textDecoration: 'none' };
   return (
-    <section style={{ background: 'var(--bg)', borderTop: '1px solid var(--border-soft)', padding: 'var(--sp-md) var(--sp-xl)', display: 'flex', gap: 'var(--sp-lg)', flexWrap: 'wrap', alignItems: 'center' }}>
+    <section style={{ background: 'var(--bg)', borderTop: '1px solid var(--border-soft)', padding: 'var(--sp-md) var(--profile-gutter, var(--sp-xl))', display: 'flex', gap: 'var(--sp-lg)', flexWrap: 'wrap', alignItems: 'center' }}>
       <span style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--fg-2)' }}>Contact</span>
       <a href="https://www.linkedin.com/in/engineer-af/" target="_blank" rel="noopener" style={linkStyle}>LinkedIn ↗</a>
       <a href={PROFILE_GH} target="_blank" rel="noopener" style={linkStyle}>GitHub ↗</a>
@@ -553,7 +553,7 @@ function ContactBar() {
 
 function Footer({ onNav }) {
   return (
-    <footer className="profile-footer" style={{ background: 'var(--bg-deep)', borderTop: '1px solid var(--border-soft)', padding: 'var(--sp-md) var(--sp-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <footer className="profile-footer" style={{ background: 'var(--bg-deep)', borderTop: '1px solid var(--border-soft)', padding: 'var(--sp-md) var(--profile-gutter, var(--sp-xl))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <Wordmark onNav={onNav} />
       <span style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', color: 'var(--fg-2)' }}>© {new Date().getFullYear()} Andy Freeman · public AI engineering portfolio</span>
     </footer>
