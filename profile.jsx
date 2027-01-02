@@ -354,14 +354,15 @@ function ReadingPaths({ onOpen }) {
 
 function Stance() {
   return (
-    <section className="profile-approach" style={{ background: 'var(--bg-deep)', padding: 'var(--sp-3xl) var(--profile-gutter, var(--sp-xl))', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-xl)' }}>
+    <section className="profile-approach" style={{ background: 'var(--bg-deep)', padding: 'var(--sp-3xl) var(--profile-gutter, var(--sp-xl))', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-xl)', alignItems: 'start' }}>
       <div>
-        <div style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--fg-2)', marginBottom: 'var(--sp-sm)' }}>HOW I WORK</div>
+        <div style={{ font: 'var(--fw-regular) 0.75rem/1.33333 var(--font-mono)', letterSpacing: 'var(--tracking-label)', textTransform: 'uppercase', color: 'var(--fg-2)', marginBottom: 'var(--sp-xs)' }}>APPROACH</div>
+        <h1 style={{ font: '300 2.625rem/1.199 var(--font-display)', letterSpacing: 'var(--tracking-title)', margin: '0 0 var(--sp-md)', color: 'var(--fg-1)' }}>How I work</h1>
         <p style={{ font: 'italic 300 1.5rem/1.3 var(--font-serif)', color: 'var(--fg-1)', margin: 0, maxWidth: '26ch' }}>
           &ldquo;AI should make software more useful without making it harder to understand or control.&rdquo;
         </p>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-md)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-md)', borderBottom: '1px solid var(--border-soft)', paddingBottom: 'var(--sp-md)' }}>
         {[['Useful', 'Start with a real workflow, decision, or user need.'],
           ['Controlled', 'Make approvals, limits, costs, and failures visible.'],
           ['Tested', 'Keep the core logic deterministic and tested, and score AI output against evidence.']].map(([t, d]) => (
@@ -370,6 +371,80 @@ function Stance() {
             <span style={{ color: 'var(--fg-2)' }}>{d}</span>
           </div>
         ))}
+      </div>
+    </section>
+  );
+}
+
+// Concrete engineering tradeoffs from CASE_STUDIES, paired with their
+// SYSTEMS metadata so #/approach stays focused on principles and real
+// tradeoffs instead of repeating the Home project index.
+function TradeoffsInPractice({ onOpen, onNav }) {
+  const entries = Object.entries(CASE_STUDIES)
+    .map(([id, cs]) => {
+      const sys = SYSTEMS.find((s) => s.id === id);
+      return sys ? { id, name: sys.name, tradeoff: cs.tradeoff } : null;
+    })
+    .filter(Boolean);
+
+  return (
+    <section style={{ background: 'var(--bg)', padding: 'var(--sp-3xl) var(--profile-gutter, var(--sp-xl))' }}>
+      <div className="profile-project-heading" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 'var(--sp-lg)' }}>
+        <h2 style={{ font: '400 1.25rem/1.4 var(--font-display)', margin: 0 }}>Tradeoffs in practice</h2>
+        <span style={{ font: 'var(--fw-regular) 0.875rem/1.42857 var(--font-mono)', color: 'var(--fg-2)' }}>{entries.length} case studies</span>
+      </div>
+      <div style={{ borderBottom: '1px solid var(--border-soft)' }}>
+        {entries.map((entry) => (
+          <article
+            key={entry.id}
+            className="profile-approach-item"
+            style={{
+              display: 'flex',
+              gap: 'var(--sp-md)',
+              alignItems: 'baseline',
+              borderTop: '1px solid var(--border-soft)',
+              padding: 'var(--sp-md) 0',
+            }}
+          >
+            <span
+              className="profile-approach-label"
+              style={{
+                font: 'var(--fw-regular) 0.875rem/1.42857 var(--font-mono)',
+                color: 'var(--warning)',
+                width: 220,
+                flex: 'none',
+              }}
+            >
+              {entry.name}
+            </span>
+            <div style={{ flex: 1 }}>
+              <p style={{ margin: 0, color: 'var(--fg-2)', maxWidth: '68ch' }}>{entry.tradeoff}</p>
+            </div>
+            <a
+              href={routeToHash('detail', entry.id)}
+              aria-label={`Open project: ${entry.name}`}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                onOpen(entry.id);
+              }}
+              style={{
+                font: 'var(--fw-regular) 0.8125rem/1.4 var(--font-mono)',
+                color: 'var(--accent)',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                flex: 'none',
+              }}
+            >
+              Open project →
+            </a>
+          </article>
+        ))}
+      </div>
+      <div style={{ marginTop: 'var(--sp-lg)' }}>
+        <Button icon={<img src={`${IC}/arrow--right.svg`} alt="" />} onClick={() => onNav('home')}>
+          View public projects
+        </Button>
       </div>
     </section>
   );
@@ -618,9 +693,9 @@ function ProfilePage() {
       {view === 'detail' && system ? (
         <SystemDetail key={system.id} system={system} onBack={() => nav('home')} onOpen={open} />
       ) : view === 'stance' ? (
-        <React.Fragment><Stance /><HorizonRule /><SystemsIndex onOpen={open} /><ReadingPaths onOpen={open} /><EvidenceLinks /></React.Fragment>
+        <React.Fragment><Stance /><HorizonRule /><TradeoffsInPractice onOpen={open} onNav={nav} /></React.Fragment>
       ) : (
-        <React.Fragment><Hero onNav={nav} /><ProofPoint /><HorizonRule /><SystemsIndex onOpen={open} /><ReadingPaths onOpen={open} /><Stance /><EvidenceLinks /></React.Fragment>
+        <React.Fragment><Hero onNav={nav} /><ProofPoint /><HorizonRule /><SystemsIndex onOpen={open} /><ReadingPaths onOpen={open} /><EvidenceLinks /></React.Fragment>
       )}
       <ContactBar />
       <Footer onNav={nav} />

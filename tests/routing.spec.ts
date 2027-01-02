@@ -72,19 +72,45 @@ test('direct load of #/projects/agentic-evalkit renders SystemDetail and reloads
   );
 });
 
-test('direct #/approach route renders Stance and unknown hashes fall back to Home without errors', async ({ page }) => {
+test('direct #/approach route renders focused Approach view with h1 and tradeoffs, and unknown hashes fall back to Home', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
 
   await page.goto('/#/approach');
   await waitForApp(page);
   await expect(page.locator('#root > [data-screen-label]')).toHaveAttribute('data-screen-label', 'Approach');
-  await expect(page.getByText('HOW I WORK', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How I work', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tradeoffs in practice', level: 2 })).toBeVisible();
+  await expect(page.getByText('Selected public work', { exact: true })).toHaveCount(0);
   await expect(page).toHaveTitle(`Approach ${EM_DASH} Andy Freeman`);
+
+  // All three case-study tradeoffs link to their project detail routes
+  const tradeoffIds = [
+    'agentic-runtime-platform',
+    'agentic-evalkit',
+    'financial-scenario-engine',
+  ];
+  for (const id of tradeoffIds) {
+    await expect(page.locator(`a[href="#/projects/${id}"]`)).toBeVisible();
+  }
 
   await page.reload();
   await waitForApp(page);
   await expect(page.locator('#root > [data-screen-label]')).toHaveAttribute('data-screen-label', 'Approach');
+  await expect(page.getByRole('heading', { name: 'How I work', level: 1 })).toBeVisible();
+
+  // Clicking a tradeoff link opens its project detail view
+  await page.locator('a[href="#/projects/agentic-evalkit"]').click();
+  await expect(page).toHaveURL(/#\/projects\/agentic-evalkit$/);
+  await expect(page.getByRole('heading', { name: 'agentic-evalkit', level: 1 })).toBeVisible();
+
+  // Back to Approach, then "View public projects" returns to Home
+  await page.goBack();
+  await expect(page.locator('#root > [data-screen-label]')).toHaveAttribute('data-screen-label', 'Approach');
+  await page.getByRole('button', { name: 'View public projects' }).click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.locator('#root > [data-screen-label]')).toHaveAttribute('data-screen-label', 'Home');
+  await expect(page.getByRole('heading', { name: 'How I work' })).toHaveCount(0);
 
   // Unknown project id falls back cleanly to Home
   await page.goto('/#/projects/missing');
