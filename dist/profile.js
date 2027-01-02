@@ -251,11 +251,65 @@ function ReadingPaths({ onOpen }) {
   return /* @__PURE__ */ React.createElement("section", { style: { background: "var(--bg-deep)", padding: "var(--sp-lg) var(--profile-gutter, var(--sp-xl))", borderTop: "1px solid var(--border-soft)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: "var(--sp-xl)" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: labelStyle }, "REVIEWING FOR A ROLE"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", color: "var(--fg-2)", fontSize: 13 } }, "Read these three in order to see the architecture, then the evaluation work, then an applied result."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" } }, REVIEWER_PATH.map((s, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: s.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "var(--fg-2)" } }, "\u2192"), /* @__PURE__ */ React.createElement("button", { onClick: () => onOpen(s.id), style: pathLinkStyle }, s.label)))), /* @__PURE__ */ React.createElement("p", { style: { margin: "8px 0 0", color: "var(--fg-2)", fontSize: 12 } }, "GroundKit and ExecutionKit are smaller projects with more focused code.")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: labelStyle }, "LOOKING FOR CODE"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6 } }, DEV_CHOOSER.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.id, style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "var(--fg-2)" } }, d.need), /* @__PURE__ */ React.createElement("button", { onClick: () => onOpen(d.id), style: pathLinkStyle }, d.label, " \u2192"))))));
 }
 function Stance() {
-  return /* @__PURE__ */ React.createElement("section", { className: "profile-approach", style: { background: "var(--bg-deep)", padding: "var(--sp-3xl) var(--profile-gutter, var(--sp-xl))", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--sp-xl)" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { font: "var(--fw-regular) 0.75rem/1.33333 var(--font-mono)", letterSpacing: "var(--tracking-label)", textTransform: "uppercase", color: "var(--fg-2)", marginBottom: "var(--sp-sm)" } }, "HOW I WORK"), /* @__PURE__ */ React.createElement("p", { style: { font: "italic 300 1.5rem/1.3 var(--font-serif)", color: "var(--fg-1)", margin: 0, maxWidth: "26ch" } }, "\u201CAI should make software more useful without making it harder to understand or control.\u201D")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "var(--sp-md)" } }, [
+  return /* @__PURE__ */ React.createElement("section", { className: "profile-approach", style: { background: "var(--bg-deep)", padding: "var(--sp-3xl) var(--profile-gutter, var(--sp-xl))", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--sp-xl)", alignItems: "start" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { font: "var(--fw-regular) 0.75rem/1.33333 var(--font-mono)", letterSpacing: "var(--tracking-label)", textTransform: "uppercase", color: "var(--fg-2)", marginBottom: "var(--sp-xs)" } }, "APPROACH"), /* @__PURE__ */ React.createElement("h1", { style: { font: "300 2.625rem/1.199 var(--font-display)", letterSpacing: "var(--tracking-title)", margin: "0 0 var(--sp-md)", color: "var(--fg-1)" } }, "How I work"), /* @__PURE__ */ React.createElement("p", { style: { font: "italic 300 1.5rem/1.3 var(--font-serif)", color: "var(--fg-1)", margin: 0, maxWidth: "26ch" } }, "\u201CAI should make software more useful without making it harder to understand or control.\u201D")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "var(--sp-md)", borderBottom: "1px solid var(--border-soft)", paddingBottom: "var(--sp-md)" } }, [
     ["Useful", "Start with a real workflow, decision, or user need."],
     ["Controlled", "Make approvals, limits, costs, and failures visible."],
     ["Tested", "Keep the core logic deterministic and tested, and score AI output against evidence."]
   ].map(([t, d]) => /* @__PURE__ */ React.createElement("div", { className: "profile-approach-item", key: t, style: { display: "flex", gap: "var(--sp-sm)", borderTop: "1px solid var(--border-soft)", paddingTop: "var(--sp-md)" } }, /* @__PURE__ */ React.createElement("span", { className: "profile-approach-label", style: { font: "var(--fw-regular) 0.875rem/1.42857 var(--font-mono)", color: "var(--warning)", width: 140, flex: "none" } }, t), /* @__PURE__ */ React.createElement("span", { style: { color: "var(--fg-2)" } }, d)))));
+}
+function TradeoffsInPractice({ onOpen, onNav }) {
+  const entries = Object.entries(CASE_STUDIES).map(([id, cs]) => {
+    const sys = SYSTEMS.find((s) => s.id === id);
+    return sys ? { id, name: sys.name, tradeoff: cs.tradeoff } : null;
+  }).filter(Boolean);
+  return /* @__PURE__ */ React.createElement("section", { style: { background: "var(--bg)", padding: "var(--sp-3xl) var(--profile-gutter, var(--sp-xl))" } }, /* @__PURE__ */ React.createElement("div", { className: "profile-project-heading", style: { display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: "var(--sp-lg)" } }, /* @__PURE__ */ React.createElement("h2", { style: { font: "400 1.25rem/1.4 var(--font-display)", margin: 0 } }, "Tradeoffs in practice"), /* @__PURE__ */ React.createElement("span", { style: { font: "var(--fw-regular) 0.875rem/1.42857 var(--font-mono)", color: "var(--fg-2)" } }, entries.length, " case studies")), /* @__PURE__ */ React.createElement("div", { style: { borderBottom: "1px solid var(--border-soft)" } }, entries.map((entry) => /* @__PURE__ */ React.createElement(
+    "article",
+    {
+      key: entry.id,
+      className: "profile-approach-item",
+      style: {
+        display: "flex",
+        gap: "var(--sp-md)",
+        alignItems: "baseline",
+        borderTop: "1px solid var(--border-soft)",
+        padding: "var(--sp-md) 0"
+      }
+    },
+    /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        className: "profile-approach-label",
+        style: {
+          font: "var(--fw-regular) 0.875rem/1.42857 var(--font-mono)",
+          color: "var(--warning)",
+          width: 220,
+          flex: "none"
+        }
+      },
+      entry.name
+    ),
+    /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("p", { style: { margin: 0, color: "var(--fg-2)", maxWidth: "68ch" } }, entry.tradeoff)),
+    /* @__PURE__ */ React.createElement(
+      "a",
+      {
+        href: routeToHash("detail", entry.id),
+        "aria-label": `Open project: ${entry.name}`,
+        onClick: (e) => {
+          if (!isPlainClick(e)) return;
+          e.preventDefault();
+          onOpen(entry.id);
+        },
+        style: {
+          font: "var(--fw-regular) 0.8125rem/1.4 var(--font-mono)",
+          color: "var(--accent)",
+          textDecoration: "none",
+          whiteSpace: "nowrap",
+          flex: "none"
+        }
+      },
+      "Open project \u2192"
+    )
+  ))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "var(--sp-lg)" } }, /* @__PURE__ */ React.createElement(Button, { icon: /* @__PURE__ */ React.createElement("img", { src: `${IC}/arrow--right.svg`, alt: "" }), onClick: () => onNav("home") }, "View public projects")));
 }
 function CaseStudyRows({ cs }) {
   const rows = [
@@ -369,7 +423,7 @@ function ProfilePage() {
     root.setAttribute("data-mode", "dark");
     root.setAttribute("data-accent", "console");
   }, []);
-  return /* @__PURE__ */ React.createElement("div", { "data-screen-label": view === "detail" ? `Project detail \u2014 ${system && system.name}` : view === "stance" ? "Approach" : "Home" }, /* @__PURE__ */ React.createElement(Header, { view, onNav: nav }), view === "detail" && system ? /* @__PURE__ */ React.createElement(SystemDetail, { key: system.id, system, onBack: () => nav("home"), onOpen: open }) : view === "stance" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Stance, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(SystemsIndex, { onOpen: open }), /* @__PURE__ */ React.createElement(ReadingPaths, { onOpen: open }), /* @__PURE__ */ React.createElement(EvidenceLinks, null)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Hero, { onNav: nav }), /* @__PURE__ */ React.createElement(ProofPoint, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(SystemsIndex, { onOpen: open }), /* @__PURE__ */ React.createElement(ReadingPaths, { onOpen: open }), /* @__PURE__ */ React.createElement(Stance, null), /* @__PURE__ */ React.createElement(EvidenceLinks, null)), /* @__PURE__ */ React.createElement(ContactBar, null), /* @__PURE__ */ React.createElement(Footer, { onNav: nav }));
+  return /* @__PURE__ */ React.createElement("div", { "data-screen-label": view === "detail" ? `Project detail \u2014 ${system && system.name}` : view === "stance" ? "Approach" : "Home" }, /* @__PURE__ */ React.createElement(Header, { view, onNav: nav }), view === "detail" && system ? /* @__PURE__ */ React.createElement(SystemDetail, { key: system.id, system, onBack: () => nav("home"), onOpen: open }) : view === "stance" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Stance, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(TradeoffsInPractice, { onOpen: open, onNav: nav })) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Hero, { onNav: nav }), /* @__PURE__ */ React.createElement(ProofPoint, null), /* @__PURE__ */ React.createElement(HorizonRule, null), /* @__PURE__ */ React.createElement(SystemsIndex, { onOpen: open }), /* @__PURE__ */ React.createElement(ReadingPaths, { onOpen: open }), /* @__PURE__ */ React.createElement(EvidenceLinks, null)), /* @__PURE__ */ React.createElement(ContactBar, null), /* @__PURE__ */ React.createElement(Footer, { onNav: nav }));
 }
 window.ProfilePage = ProfilePage;
 })();
