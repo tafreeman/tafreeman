@@ -13,7 +13,7 @@
 const { Button, IconButton, Tile, Tag, Tabs, Tooltip } = window.ConsoleDesignSystem_e08854;
 const { REPOS } = window.PORTFOLIO;
 const PROFILE_GH = window.PORTFOLIO.GH;
-const IC = "console-ds/assets/icons";
+const IC = "assets/icons";
 const inv = { filter: "invert(96%)" };
 const TIER_TAG_COLOR = { l1: "gray", l2: "teal", l3: "green" };
 const SYSTEM_META = {
